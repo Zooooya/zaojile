@@ -1,0 +1,166 @@
+/* 地图、图册与骑楼的点击范围都附着在原有 3:2 画幅。
+   变动的是画幅四周空间和界面控件，不改变原画比例或游戏坐标。 */
+.foyer {
+  --ft:env(safe-area-inset-top,0px);
+  --fb:env(safe-area-inset-bottom,0px);
+  --fl:env(safe-area-inset-left,0px);
+  --fr:env(safe-area-inset-right,0px);
+  --fw:calc(100vw - var(--fl) - var(--fr));
+  --fh:calc(100vh - var(--ft) - var(--fb));
+  --unit:min(var(--fw)/100,var(--fh)*.015);
+  -webkit-text-size-adjust:100%;
+}
+@supports (height:100dvh){
+  .foyer{--fh:calc(100dvh - var(--ft) - var(--fb))}
+}
+.foyer:not(.menu){
+  padding:var(--ft) var(--fr) var(--fb) var(--fl);
+  height:calc(var(--ft) + var(--fh) + var(--fb));min-height:0;
+  overflow:hidden;
+}
+.foyer #stage{width:min(var(--fw),var(--fh)*1.5);--u:var(--unit)}
+.cover #begin{white-space:nowrap}
+.cover #chefBook{font-size:min(var(--fw)*.016,var(--fh)*.019,20px)}
+@media (min-aspect-ratio:6/5) and (min-width:1000px) and (min-height:630px) and (pointer:fine) {
+ .cover #chefBook{font-size:var(--unit)}
+}
+@media (max-width:990px),(max-height:610px),(pointer:coarse) {
+ .cover #begin{width:34%;left:33%;font-size:clamp(16px,calc(2.85 * var(--unit)),25px)}
+ .cover #chefSwitch{
+   font-size:clamp(6px,var(--unit),10px);
+   width:15.8em;height:4.65em;
+   right:max(9%,40px);
+ }
+ .cover #chefDismiss{width:4.5em;height:4.5em}
+ .cover #chefBook #chefDismiss::after,.cover #chefSwitch::before,.cover #sound::before,
+ .cover #toTitle::before,.cover #back::before,.cover #guangdong::before,.cover #enter::before,
+ .street .round::before,.street .key::before{
+   position:absolute;content:"";top:50%;left:50%;transform:translate(-50%,-50%);
+   width:max(100%,44px);height:max(100%,44px)
+ }
+ .street .round{width:clamp(37px,calc(var(--u)*6.7),48px)}
+ .street #dialog{font-size:clamp(15px,calc(2.32 * var(--u)),22px)}
+ .street .next,.street .minor,.street .key{min-height:41px}
+ .street #name{left:max(11%,calc(3% + 60px));white-space:nowrap}
+}
+/* 同一张云海底图铺满竖屏。题签和选角放到地图上方，启程和落款位于下方。 */
+@media (max-aspect-ratio: 11/12) {
+ .cover{background:#c1ebe8 url("云海纸面.webp") center/cover no-repeat}
+ .cover #stage{overflow:visible;background:transparent;box-shadow:none;
+   --band:max(0px,calc((var(--fh) - var(--fw)*.666667)*.5))}
+ .cover #titleLayer{overflow:visible}
+ .cover #titleArt,.cover #relief>.art{visibility:hidden}
+ .cover #titleInk{width:min(67%,max(142px,calc(var(--band)*1.6 - 86px)));height:auto;left:50%;translate:-50% -50%;top:calc(32px - var(--band)*.54)}
+ .cover #teamInk{width:min(72%,420px);height:auto;left:50%;translate:-50% 0;top:calc(100% + var(--band)*.57)}
+ .cover #teamWash{inset:auto;top:calc(100% + var(--band)*.47);width:92%;left:4%;height:calc(var(--band)*.31)}
+ .cover #begin{
+   top:calc(100% + var(--band)*.23);bottom:auto;left:50%;translate:-50% -50%;
+   display:flex;align-items:center;justify-content:center;width:auto;
+   font-size:clamp(20px,5vw,32px);min-height:46px;letter-spacing:.1em;
+   border:2px solid #d59b40;background:linear-gradient(#248578,#095446);color:#fff2c5;
+   text-shadow:0 1px 3px #14433d;box-shadow:inset 0 0 0 2px #fff3b6,0 3px 0 #994b0d,0 6px 14px #584a314f;
+   padding:.21em .55em;
+ }
+ .cover #begin:before,.cover #begin:after{background:#ffde87}
+ .cover #chefSwitch{left:5%;right:auto;top:calc(18px - var(--band));font-size:clamp(7px,2.1vw,11px)}
+ .cover #toTitle,.cover #stage:not(.atlas) #sound{
+    width:clamp(42px,9vw,60px);height:auto;top:calc(15px - var(--band));
+ }
+ .cover #toTitle{left:5%}
+ .cover #stage:not(.atlas) #sound{
+    left:auto;right:5%;background:url("云海纸面.webp") 97.4% 3.71% / 2040.8% auto no-repeat;
+    border-radius:50%;box-shadow:0 2px 5px #441a1170;
+ }
+ .cover #stage.atlas #book{filter:drop-shadow(0 10px 16px #67400e55)}
+ .cover #stage.atlas #book>.art{border-radius:2%}
+ .cover #stage::before{
+   content:"";position:absolute;z-index:-2;pointer-events:none;left:0;width:100%;
+   bottom:calc(0px - var(--band) - var(--fb));height:min(38vw,calc(var(--band)*.85));
+   background:url("云海纸面.webp") center bottom/100% auto no-repeat;
+   -webkit-mask-image:linear-gradient(transparent,#000 72%);
+   mask-image:linear-gradient(transparent,#000 72%)
+ }
+ .cover #map::before{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:url("云海纸面.webp") center/100% 100%;
+   -webkit-mask-image:linear-gradient(to right,#000,transparent 19%,transparent 81%,#000),linear-gradient(transparent 12%,#000 43%,#000 76%,transparent 98%);
+   -webkit-mask-composite:source-in;
+   mask-image:linear-gradient(to right,#000,transparent 19%,transparent 81%,#000),linear-gradient(transparent 12%,#000 43%,#000 76%,transparent 98%);
+   mask-composite:intersect
+ }
+ .cover #note{left:50%;top:calc(100% + var(--band)*.2);bottom:auto;font-size:clamp(17px,4vw,25px)}
+ .street #stage{--band:max(0px,calc((var(--fh) - var(--fw)*.666667)*.5))}
+ .street #name{left:50%;top:calc(0px - var(--band)*.61);white-space:nowrap}
+ .street .round{top:calc(0px - var(--band)*.61)}
+ .street .key{top:calc(100% + var(--band)*.3);bottom:auto}
+ .street #dialog{
+   top:calc(100% + var(--band)*.04);max-height:calc(var(--band)*.90);
+   overflow-y:auto;overscroll-behavior:contain;
+   font-size:clamp(17px,4.64vw,25px);
+ }
+ .street #actions{flex-wrap:wrap;justify-content:flex-end}
+ .street #dialog p{min-width:58%}
+}
+@media (min-aspect-ratio:11/12) and (max-width:600px) {
+ .street #dialog{gap:.38em;width:95%;left:2.5%;font-size:14px;padding:.48em}
+ .street #dialog strong{padding:.15em}
+ .street #dialog .next,.street #dialog .minor{padding:.35em .56em}
+}
+.menu{
+  padding-left:max(2.4vw,var(--fl));padding-right:max(2.4vw,var(--fr));
+  padding-top:max(clamp(12px,2.8vw,43px),var(--ft));padding-bottom:max(24px,var(--fb))
+}
+@media (max-height:710px){.menu .ticket{position:static}}
+@media (max-width:735px){
+ .menu .mobileNav{top:var(--ft)}
+ .menu #menu,.menu #ticket{scroll-margin-top:calc(var(--ft) + 74px)}
+ .menu button,.menu .ingredient button,.menu .launch a{min-height:43px}
+}
+@media (max-width:550px){
+ .menu{padding:max(9px,var(--ft)) max(5px,var(--fr)) max(22px,var(--fb)) max(5px,var(--fl))}
+ .menu h1{font-size:clamp(21px,6.5vw,27px);white-space:nowrap}
+ .menu .undo{flex-shrink:0;max-width:47px}
+ .menu .undo button{min-height:34px}
+ .menu .ticket{padding:15px 11px}
+ .menu .launch{gap:6px;flex-wrap:wrap}
+ .menu .launch a{display:flex;align-items:center;justify-content:center}
+ .menu .controls button,.menu .copy button{padding-inline:3px}
+ .menu .tasting .choices{grid-template-columns:repeat(auto-fit,minmax(93px,1fr))}
+ .menu .ingredient button:not(.name){min-width:36px}
+}
+@media(max-width:365px){
+ .menu .grid{grid-template-columns:1fr}
+ .menu .mark{white-space:nowrap;font-size:13px;padding-inline:3px}
+ .menu .subtitle{white-space:nowrap;font-size:11px;letter-spacing:0}
+ .menu .topic,.menu header{gap:5px}
+ .menu .ingredient button:not(.name){min-width:46px}
+ .menu .step .row h2,.menu .tasting .row h2{font-size:18px}
+ .menu .mobileNav button{font-size:14px}
+ .menu .serial{font-size:12px}
+}
+
+/* 接近方形的分屏视口，把接单纸向上贴到桌沿，确保两个去向都能直接点。 */
+@media(max-aspect-ratio:11/12) {
+ .street #dialog{
+   top:auto;bottom:calc(14px - var(--band)*.77);
+   max-height:calc(var(--band)*.8 + var(--fw)*.23);
+ }
+ .street #stage[data-page=market] #view,.street #marketPop{
+   -webkit-mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent);
+   mask-image:linear-gradient(transparent,#000 6%,#000 96%,transparent)
+ }
+}
+@media(max-aspect-ratio:11/12) and (max-height:585px){
+ .street #dialog{bottom:calc(12px - var(--band));font-size:16px;padding:.56em .72em}
+ .street #dialog #actions{gap:.38em}
+ .street #dialog .next,.street #dialog .minor{padding:.3em .54em}
+}
+@media(max-aspect-ratio:11/12) and (max-height:498px){
+ .street #dialog{font-size:15px;padding:.4em .6em}
+ .street #dialog p{line-height:1.18}
+ .cover #begin{font-size:17px;min-height:40px}
+ .cover #teamInk{width:62%}
+}
+@media (max-aspect-ratio:11/12) and (min-height:586px) {
+ .street #dialog{bottom:auto;top:calc(100% + var(--band)*.07)}
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><script src="browser.js"></script><meta charset="utf-8"><title>星海小灶 · 灶急了！</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="12星海小灶/小灶.css"><link rel="stylesheet" href="12星海小灶/大堂.css"><link rel="stylesheet" href="12星海小灶/座椅.css"><link rel="stylesheet" href="12星海小灶/落碟.css"><link rel="stylesheet" href="12星海小灶/营业.css"><link rel="stylesheet" href="12星海小灶/食客表情.css"></head>
+<body><main id="stage"><div id="room"></div>
+<div id="outside">
+ <div class="openrow"><button id="open" class="jade">开门迎客 ›</button><button class="ivory lesson">学做虾饺</button></div>
+</div>
+<section id="school" hidden>
+ <div class="paper" role="dialog" aria-label="开张前的两堂课">
+ <button id="later" class="medal" aria-label="稍后再学">×</button>
+ <h1>开张前的两堂课</h1><p>两道点心都学会，就能上工作台接客啦</p>
+ <div class="courses">
+ <button id="rollLesson"><b>布拉肠</b><small>铺浆 · 下馅 · 蒸制 · 刮粉 · 淋汁</small><span class="jade"></span></button>
+ <button id="shrimpLesson"><b>水晶虾饺</b><small>擀皮 · 包馅 · 捏褶 · 蒸制</small><span class="jade"></span></button>
+ </div>
+ </div>
+</section>
+<div id="inside" hidden>
+ <div id="brand" class="sign">星海小灶</div>
+ <button id="book" class="ivory"><img src="12星海小灶/木棉币.webp" alt="木棉币"><span>0</span><small>账本</small></button>
+ <div id="tables"></div>
+ <div id="counter">
+  <div id="boards" aria-label="三块备餐案"></div>
+  <div id="tools" aria-label="食材与厨具"></div>
+ </div>
+ <section id="ticket" class="paper" hidden></section>
+ <div id="daily" class="sign" aria-live="polite"></div>
+ <div id="receipts" aria-live="polite"></div>
+</div>
+<section id="overlay" hidden>
+ <div id="ledger" class="paper" role="dialog" aria-modal="true" aria-label="小灶账本">
+ <button id="close" class="medal" aria-label="合上账本">×</button>
+ <header><img src="12星海小灶/木棉币.webp" alt=""><strong></strong><div></div></header>
+ <nav><button data-tab="0">流水账</button><button data-tab="1">添置</button><button data-tab="2">客人录</button></nav>
+ <div id="pages"></div></div>
+</section>
+<button id="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M10 4 2 12l8 8M3 12h18"/></svg></button><button id="sound" aria-label="声音" aria-pressed="true"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M1 9h5l8-7v24l-8-7H1z"/><path class="on" d="M18 8q5 6 0 12M22 4q8 10 0 20"/><path class="off" d="m18 10 8 8m-8 0 8-8"/></svg></button><div id="toast" class="sign" role="status" hidden></div></main>
+<script src="角色/角色.js"></script>
+<script src="音效/交互声音.js"></script>
+<script src="06下馅/订单.js"></script>
+<script src="11食记/碟头.js"></script>
+<script src="12星海小灶/生意.js"></script>
+<script src="12星海小灶/食客表情.js"></script>
+<script src="12星海小灶/小灶.js"></script>
+<script src="12星海小灶/落碟.js"></script>
+<script src="12星海小灶/营业.js"></script>
+<script src="12星海小灶/大堂.js"></script><script src="12星海小灶/开张.js"></script></body></html>

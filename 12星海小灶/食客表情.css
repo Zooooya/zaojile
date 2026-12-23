@@ -1,0 +1,46 @@
+/* 锚点在发顶。气泡和表情分层，点头时小尾巴仍然指向同一个人。 */
+.mood,.mood *{pointer-events:none}
+.mood{
+ position:absolute;display:block;z-index:2;width:4.62cqw;aspect-ratio:1;
+ translate:-50% calc(-100% - .88cqw);
+ transform-origin:50% 110%;animation:moodArrive .33s cubic-bezier(.21,.88,.35,1.24) both;
+}
+.mood.distant{width:3.92cqw}
+.walker .mood{width:3.86cqw;animation:none}
+.walker .mood.distant{width:3.44cqw}
+.thought{display:block;position:absolute;inset:0;border-radius:50%;
+ background:linear-gradient(#ffefac 2%,#dc8b28 70%,#b45316);
+ box-shadow:0 .17cqw .27cqw #672c0585,0 0 0 .08cqw #8a411b,inset 0 .11cqw .04cqw #fffbe1;
+ animation:thoughtFloat 3.1s ease-in-out var(--phase) infinite}
+.thought:before{content:"";position:absolute;width:28%;height:22%;top:92%;left:calc(36% - var(--tip,0cqw));
+ clip-path:polygon(0 0,100% 0,50% 100%);background:#bb6016}
+.thought:after{content:"";position:absolute;width:23%;height:19%;top:90%;left:calc(38.5% - var(--tip,0cqw));
+ clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(#ffe7a9,#ffcf6b)}
+.moodFace{display:block;position:absolute;inset:4.3%;border-radius:50%;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 85%,#ffe4a0,#fffcee 80%);box-shadow:inset 0 0 0 .1cqw #fff7c9}
+#room .mood .moodFace canvas{position:absolute;inset:1.5%;width:97%;height:97%;transform-origin:50% 78%;animation:lookUp 3.1s ease-in-out var(--phase) infinite}
+#room .mood .moodFace .blink{opacity:0;animation:lookUp 3.1s ease-in-out var(--phase) infinite,blinkEyes var(--blink-time) linear var(--phase) infinite}
+.moodSign{position:absolute;right:-14%;top:-3%;width:51%;height:30%;z-index:3;
+ display:flex;justify-content:center;align-items:center;gap:10%;background:linear-gradient(#208977,#08584d);border:.105cqw solid #fff0bf;
+ border-radius:2cqw;box-shadow:0 .08cqw .15cqw #71300599}
+.pearl{width:16%;aspect-ratio:1;background:#fff6ca;border-radius:50%;animation:waitPearl 1.68s ease-in-out var(--phase) infinite}
+.pearl:nth-child(2){animation-delay:calc(var(--phase) + .16s)}
+.pearl:nth-child(3){animation-delay:calc(var(--phase) + .32s)}
+.mood[data-mood=happy]{animation:happyArrive .5s ease-out both}
+.mood[data-mood=happy] .moodFace{background:radial-gradient(#fffce8,#ffd59f)}
+.mood[data-mood=happy] .moodSign{border:0;box-shadow:none;top:-10%;right:-13%;height:48%;width:48%;background:none;animation:pulseHeart 1.14s ease-in-out infinite}
+.moodSign svg{width:100%;height:100%;overflow:visible}
+#room .mood[data-mood=happy] .moodFace canvas{animation:savor .97s ease-in-out var(--phase) infinite}
+.twinkle{position:absolute;display:block;width:29%;aspect-ratio:1;top:4%;left:-9%;background:#fff2a1;
+ z-index:3;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);animation:shimmerMood 1.55s ease-in-out var(--phase) infinite}
+.mood.insideEdge .moodSign{left:-10%;right:auto}
+.mood.insideEdge .twinkle{left:auto;right:-9%}
+@keyframes moodArrive{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:scale(1)}}
+@keyframes happyArrive{0%{transform:scale(.84)}48%{transform:scale(1.14)}78%{transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes thoughtFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+@keyframes lookUp{0%,100%{transform:rotate(-3deg)}46%{transform:translateY(-3%) rotate(4deg)}65%{transform:rotate(3deg)}}
+@keyframes blinkEyes{0%,48%,52%,100%{opacity:0}48.6%,51.4%{opacity:1}}
+@keyframes waitPearl{0%,35%,100%{transform:translateY(6%);opacity:.76}16%{transform:translateY(-38%);opacity:1}}
+@keyframes savor{0%,100%{transform:rotate(-3deg)}25%{transform:translateY(5%) rotate(-5deg)}62%{transform:translateY(-4%) rotate(5deg)}}
+@keyframes pulseHeart{0%,48%,100%{transform:rotate(12deg) scale(.92)}13%,35%{transform:rotate(9deg) scale(1.13)}22%{transform:rotate(12deg) scale(1)}}
+@keyframes shimmerMood{0%,100%{transform:scale(.45);opacity:.5}48%{transform:scale(1.2) rotate(45deg);opacity:1}}

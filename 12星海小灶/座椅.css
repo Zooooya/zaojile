@@ -1,0 +1,15 @@
+/* 每个座位的靠背在茶楼底图中。只有人物前面的扶手和椅架绘在该座位的最上面。 */
+.seatLayer{position:absolute;inset:0;pointer-events:none}
+.seatLayer .sitter{filter:drop-shadow(0 .16cqw .12cqw #63271261)}
+.seatLayer .nearRail{filter:drop-shadow(.04cqw .13cqw .09cqw #52170789)}
+.seatLayer .cushionShadow,.seatLayer .soleShadow{
+  position:absolute;translate:-50% -50%;aspect-ratio:4.4;
+  background:radial-gradient(ellipse,#492304b3 4%,#7423058a 37%,transparent 70%)}
+.seatLayer .soleShadow{aspect-ratio:5.4;background:radial-gradient(ellipse,#3a1f0ccc 5%,#56260e99 35%,transparent 71%);mix-blend-mode:multiply}
+.seatLayer.sitting .sitter{animation:sinkIn .36s cubic-bezier(.24,.4,.4,1) both;animation-delay:0s!important}
+.seatLayer.sitting .cushionShadow{animation:chairContact .28s ease-out both}
+@keyframes sinkIn{0%{translate:-50% -108%;opacity:.77}73%{translate:-50% -99.5%}100%{translate:-50% -100%;opacity:1}}
+@keyframes chairContact{from{opacity:0}to{opacity:1}}
+/* 正座前方的桌口、茶具覆盖在衣襟前方。 */
+#room:before{clip-path:polygon(12.5% 47%,14% 46.7%,16% 48.2%,17.7% 50%,19.3% 49%,21.3% 48.2%,23.8% 47.65%,26.5% 47.54%,29.35% 47.65%,29.1% 46.8%,29.6% 46.9%,30% 47.35%,30.2% 46.4%,30.85% 46.2%,31.15% 45.7%,31.5% 45.85%,32.2% 46.5%,32.95% 46.8%,33.1% 47.75%,34% 48.2%,35.3% 50%,37.7% 47.5%,40.4% 47%,40.4% 67%,12.5% 67%)}
+#room:after{clip-path:polygon(47.8% 47.4%,49.5% 47%,51.4% 48%,52.7% 50%,54.4% 48.7%,56.1% 48%,58.5% 47.65%,61% 47.54%,63.4% 47.65%,63% 47.1%,63.4% 47.15%,64% 47.55%,64.25% 46.9%,64.8% 46.5%,65.1% 45.95%,65.7% 46.55%,66.7% 47.55%,68.2% 48.2%,69% 49.6%,71.6% 46.6%,73% 46.4%,74.1% 47%,74.1% 67%,47.8% 67%)}

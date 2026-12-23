@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="手机画幅.js"></script>
+
+<meta name="theme-color" content="#173e38">
+<title>灶急了！ · 食游中国篇</title>
+<style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#173e38}a{color:#fff0c6}</style>
+</head>
+<body>
+<a href="./开篇.html">灶急了！ · 食游中国篇</a>
+<script>
+  const start=new URL('./开篇.html',location.href);
+  if(location.hash)start.hash=location.hash;
+  else start.searchParams.set('intro','1');
+  location.replace(start.href);
+</script>
+</body>
+</html>

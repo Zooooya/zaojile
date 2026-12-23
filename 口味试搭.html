@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><script src="browser.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="手机画幅.js"></script>
+<script src="音效/交互声音.js"></script>
+
+<meta name="color-scheme" content="light">
+<title>灶急了！ · 食游中国篇 · 布拉肠试搭单</title>
+<script src="角色/角色.js"></script>
+<style>
+:root{--ink:#382d23;--quiet:#71604a;--seal:#a63d29;--green:#205749;--line:#b49a6c77;--paper:#fff6dd;--kai:"Kaiti SC",STKaiti,KaiTi,"Songti SC",STSong,serif;--song:"Songti SC",STSong,"Noto Serif SC",serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);background:linear-gradient(130deg,#376558,#193f38 64%,#16352f);padding:clamp(12px,2.8vw,43px) 2.4vw;font-family:var(--song);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+main{position:relative;background:linear-gradient(100deg,#f7e7bf62,#fffaf0bf 46%,#f5e6c290),repeating-linear-gradient(0deg,#eaca9b13 0px,#e7c2870b 1px,transparent 1px,transparent 3px),var(--paper);max-width:1120px;margin:auto;padding:clamp(15px,3.1vw,43px);box-shadow:0 2px 0 #c2a87a,0 5px 0 #fbf0d1,0 7px 0 #aa9468,0 16px 38px #0a241d75}
+main:before{content:"";pointer-events:none;inset:7px;position:absolute;border:1px solid var(--line)}
+header,.row,.ticketTop,.tasks,.grid,.copy,.choices,.orderHead,.controls{display:flex;align-items:center}
+header,.row,.ticketTop,.orderHead,.controls{justify-content:space-between;gap:10px}
+header{padding:0 0 15px;border-bottom:4px double #a87544}
+h1,h2,h3,p{margin:0}
+h1,h2,.ticketTop,.voice,.total,.serial{font-family:var(--kai)}
+h1{font-size:clamp(28px,4.25vw,50px);line-height:1.1;letter-spacing:.035em}
+h2{font-size:23px;color:var(--green);letter-spacing:.04em;line-height:1.32}
+p{font-size:15px;color:var(--quiet)}
+h3{font-size:16px;letter-spacing:.08em}
+a{color:var(--green);text-underline-offset:.2em}
+button,summary,a{touch-action:manipulation}
+button{color:inherit;padding:7px 11px;background:transparent;cursor:pointer;min-height:40px;border:1px solid #b59560ad;font:600 16px/1.3 var(--kai);border-radius:3px}
+button:hover:not(:disabled){border-color:var(--green);background:#d3e0c4a8;color:var(--green)}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible{outline:3px solid #bc5823;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{color:#79695088;cursor:default}
+button[aria-pressed=true],.primary{color:#fff9df;background:var(--green);border-color:var(--green)}
+button[aria-pressed=true]:hover:not(:disabled),.primary:hover:not(:disabled){color:white;background:#286d59}
+.undo{display:flex;flex-wrap:wrap;justify-content:end;gap:4px}
+.undo button{background:none;border:0;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line);padding:4px 8px}
+.mark{white-space:nowrap;font:600 18px/1.05 var(--kai);color:var(--seal);border:2px solid currentColor;outline:1px solid var(--seal);outline-offset:2px;padding:4px 5px;transform:rotate(-6deg);margin:0 8px 0 3px;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:minmax(0,1.51fr) minmax(320px,1fr);gap:clamp(20px,3vw,40px);margin:22px 0}
+.topic{display:flex;gap:12px;align-items:center}
+.subtitle{color:var(--seal);padding-top:6px;letter-spacing:.13em;font-size:13px}
+.choices{gap:6px;flex-wrap:wrap}
+.tasting{padding-bottom:19px;border-bottom:1px dashed var(--line)}
+.tasting .choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0}
+.tasting button{font-size:16px;min-height:44px;padding:5px 3px}
+#reference{color:var(--quiet);font-size:14px;line-height:1.65;border-left:2px solid var(--seal);padding-left:10px;min-height:47px}
+#reference a{font-weight:700}
+.step{display:block;padding:18px 0 11px}
+.step .row{margin-bottom:7px}
+.step .row button,.mini{min-height:37px;padding:5px 7px;font-size:15px;color:var(--seal);border-style:dashed}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px}
+.ingredient{border-bottom:1px dotted #977547ba;display:flex;justify-content:space-between;align-items:center;gap:0;padding:2px 0}
+.ingredient.on{border-color:#a33121;background:#eedbb14a}
+.ingredient button{border:0;padding:5px;min-height:41px;color:var(--green);flex-shrink:0;min-width:34px;font-size:22px}
+.ingredient button.name{font-size:16px;text-align:left;font-weight:600;color:var(--ink);flex:1}
+.ingredient button:disabled{color:#ab9974a6}
+.ingredient output{font-family:var(--kai);min-width:1.2em;text-align:center;font-size:18px;color:var(--quiet)}
+.ingredient.on output{color:var(--seal);font-weight:800}
+.finishes{border-top:1px dashed var(--line);margin-top:7px;padding-top:17px}
+.finishes h2{margin-bottom:13px}
+.finishes .row{justify-content:flex-start;margin-top:7px}
+.finishes h3{white-space:nowrap}
+.finishes .choices button{font-size:15px;padding:5px 10px}
+.ticket{align-self:start;background:#fffaf0ab;box-shadow:0 2px 10px #865e2918;border:1px solid var(--line);padding:16px clamp(14px,1.5vw,22px);position:sticky;top:14px}
+.ticketTop{border-bottom:2px solid var(--green);padding:0 2px 12px}
+.ticketTop h2{font-size:25px}
+.serial{font-size:14px;letter-spacing:.08em;color:var(--seal)}
+.tickets{display:grid;gap:5px;margin:10px 0}
+.order{display:grid;grid-template-columns:24px 1fr;column-gap:8px;text-align:left;align-items:center;text-wrap:wrap;overflow-wrap:anywhere;padding:10px 7px;border:1px solid transparent;border-bottom:1px dotted var(--line);border-radius:0}
+.order[aria-pressed=true],.order[aria-pressed=true]:hover:not(:disabled){color:var(--ink);border:1px solid #be7958;background:#f6e3c6a1}
+.order b{font-size:19px;line-height:1.6;color:var(--green);font-family:var(--kai)}
+.order[aria-pressed=true] b{color:var(--seal)}
+.order em{color:var(--quiet);font:normal 13px/1.55 var(--song);text-align:right}
+.order .seq{font-size:18px;grid-row:1/3;color:var(--seal);font-weight:700}
+.order small{font:normal 14px/1.5 var(--song);color:var(--quiet)}
+.orderHead{flex-wrap:wrap;gap:0 6px}
+.controls{gap:6px;margin:11px 0 0}
+.controls button{flex:1;font-size:15px}
+.total{font-size:17px;color:var(--green);margin-top:13px}
+.speech{margin:21px 0 11px;border-top:1px dashed var(--line);padding-top:15px}
+.speech h3{color:var(--seal)}
+.voice{font-size:21px;line-height:1.65;min-height:4.9em;padding:8px 0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;background:repeating-linear-gradient(transparent 0,transparent calc(1.65em - 1px),#9f896e33 calc(1.65em - 1px),#9f896e33 1.65em);background-origin:content-box}
+.copy{gap:8px}
+.copy button{flex:1;min-height:46px}
+#notice{font-size:14px;color:var(--seal);min-height:21px;margin-top:8px;text-align:center}
+details{border-top:3px double #bc9569;padding-top:10px}
+summary{font-family:var(--kai);font-size:19px;color:var(--green);cursor:pointer;min-height:36px}
+details p{margin-top:8px}
+ol{padding-left:1.7em;margin-bottom:0}
+li{padding:4px 0 5px;font-size:15px}
+.note{margin-top:10px;font-size:14px}
+footer{font-size:13px;color:var(--quiet);margin-top:8px}
+#manual{width:100%;font:17px/1.6 var(--kai);background:#fff9ed;border-color:#c6aa78}
+@media(max-width:975px){
+.layout{grid-template-columns:minmax(0,1.35fr) minmax(290px,1fr);gap:15px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tasting .choices{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:735px){
+.layout{display:flex;flex-direction:column;margin-top:13px;gap:17px}
+.ticket{position:static;align-self:stretch}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mobileNav{display:flex!important;gap:5px;position:sticky;top:0;z-index:1;background:#fff0d2;box-shadow:0 3px 4px #573b2629;padding:7px 3px}
+.mobileNav button{flex:1;padding:7px 3px;font-size:15px}
+.mobileNav a{padding:8px 4px;font-size:14px}
+#menu,#ticket{scroll-margin-top:75px}
+}
+@media(max-width:550px){
+body{padding:9px 5px 20px}
+main{padding:20px 15px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px}
+.mark{font-size:14px;margin-right:4px}.topic{gap:6px}
+header{align-items:flex-start}h1{font-size:27px;letter-spacing:0}
+.subtitle{font-size:12px;letter-spacing:.04em}
+.undo{gap:1px;max-width:65px}.undo button{padding:2px 5px;min-height:29px;font-size:14px}
+h2{font-size:20px}.tasting button{font-size:15px;line-height:1.21}
+.step p,.note{font-size:13px}.ingredient button{min-width:31px}.ingredient button.name{font-size:15px;padding:4px 2px}
+.finishes .row{align-items:flex-start}.finishes h3{padding-top:7px}
+.voice{font-size:20px}.row{gap:6px;flex-wrap:wrap}.finishes .choices{flex:1}
+}
+@media print{body{background:white;padding:0}main{box-shadow:none}#menu,.mobileNav,.undo,.controls,.copy,#notice,.step,details{display:none!important}.layout{display:block}.ticket{position:static;box-shadow:none}}
+
+.launch{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px dashed #bd9e6c;margin-top:11px;padding-top:12px;font-family:var(--kai)}
+.launch a{text-decoration:none;font-size:16px}
+.launch .primary{padding:9px 16px;border-radius:4px;font-size:19px;white-space:nowrap}
+</style>
+<link rel="stylesheet" href="前厅适配.css">
+<link rel="stylesheet" href="手机前厅.css">
+<link rel="stylesheet" href="11食记/点单.css">
+</head>
+<body class="foyer menu">
+<main>
+<header>
+ <div class="topic">
+  <div class="mark">掌勺<br><span id="orderChef"></span></div>
+  <div><h1>布拉肠试搭单</h1><p class="subtitle">一碟三条　·　条条可以唔同</p></div>
+ </div>
+ <div class="undo"><button id="undo" disabled>撤销</button><button id="reset">重来</button></div>
+</header>
+<nav class="mobileNav" style="display:none" aria-label="选择要改的肠粉">
+ <button data-pick="0">第一条</button><button data-pick="1">第二条</button><button data-pick="2">第三条</button><a href="#ticket">看单 ↓</a>
+</nav>
+<div class="layout">
+<section id="menu">
+ <section class="tasting">
+  <div class="row"><h2 id="editTitle">第一条 · 选口味</h2><button id="plain" class="mini">清空这条</button></div>
+  <div id="recipes" class="choices" aria-label="店家口味"></div>
+  <div id="reference"></div>
+ </section>
+ <section class="step">
+  <div class="row"><h2>自己加点料</h2><button id="same">照这条做三条</button></div>
+  <p>点食材名或「＋」加一份，点「−」减一份。留空就做斋肠。</p>
+  <div id="food" class="grid"></div>
+  <p id="picked" class="note"></p>
+ </section>
+ <section class="finishes">
+  <h2>上碟点样淋？</h2>
+  <div class="row"><h3>豉油</h3><div id="soy" class="choices"></div></div>
+  <div class="row"><h3>葱花</h3><div id="onion" class="choices"></div></div>
+  <p class="note">整碟共用。「另上」会把豉油装小碟，留畀街坊自己蘸。</p>
+ </section>
+</section>
+<aside class="ticket" id="ticket">
+ <div class="ticketTop"><h2>街坊点单纸</h2><span class="serial">堂食 · 一碟</span></div>
+ <div class="tickets" id="rows" aria-label="点选任意一条修改"></div>
+ <div class="controls"><button id="trio">三条各不同</button><button id="blank">清空三条馅</button></div>
+ <div class="total" id="finish"></div>
+ <div class="speech">
+  <h3 id="neighbor"></h3>
+  <p class="voice" id="voice" aria-live="polite"></p>
+ </div>
+ <div class="copy"><button id="new">换位街坊</button><button id="copy">复制点单</button></div>
+ <div role="status" id="notice">点选一条，就能单独改馅。</div>
+ <textarea hidden id="manual" rows="7" readonly aria-label="可手动复制的点单文字"></textarea>
+<div class="launch"><a href="西关早市.html">‹ 回早市</a><a id="cook" class="primary" href="端框铺浆.html">端框铺浆 ›</a></div></aside>
+</div>
+<details id="sources">
+<summary>西关街坊点乜？翻一翻出处</summary>
+<p>多宝路有猪牛鸳鸯肠，龙津的街坊会配碗生滚粥。到广州茶楼，还能见到韭黄鲜虾、香茜牛肉。下面记的是具体店家和菜名，每家都有自己的做法。</p>
+<ol id="refs"></ol>
+<p>布拉肠把米浆铺在布上蒸，出笼再从布上取粉。直接把米浆摊在铁盘上蒸属另一种做法。这里只借鉴广州各店口味，所列菜式的蒸法以各条出处为准。</p>
+</details>
+<footer>口味审核用。三条分配、加料份数、调味选择和街坊对白为游戏设计。菜单记录仅说明有此搭配，不代表食材比例、口味排名或各店现售情况。</footer>
+</main>
+<script src="06下馅/订单.js"></script>
+<script>document.getElementById('orderChef').textContent=window.chefName;</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sources=[
+ ['西关新联、芳记与穗银 · 羊城晚报微生活，广州市委网信办刊载','https://gzwxb.gov.cn/context/contextId/201847','多宝路新联用布拉，鸳鸯肠有猪肉和牛肉。西华路芳记沿用纸单，东川路穗银有鲜虾肠。'],
+ ['银记惠福东路店 · 南方都市报，2011 年','https://news.sina.com.cn/o/2011-08-19/081323016984.shtml','记者记录了银记布拉豉油皇牛肉肠里的芹菜粒、碎生菜、牛肉和香菇。同文的香菇肉片肠是华辉铁盘做法。'],
+ ['广州柏悦酒店悦景轩 · 饮茶菜单，肠粉页','https://www.hyatt.com/content/dam/hotel/propertysites/assets/park/guaph/documents/en_us/dining/yue-jing-xuan/Yue-Jing-Xuan-Yum-Cha-Menu.pdf#page=13','列有韭黄鲜虾肠、香茜牛肉肠、蜜汁叉烧肠及布拉鸡蛋肠。香茜指芫荽，也叫香菜。'],
+ ['银记上九路店 · Meet Guangzhou 整理的携程菜品记录','https://meetguangzhou.com/cn/food/yinjichangfen-shangjiulu','可见鲜虾牛肉肠、招牌牛肉肠和叉烧肠。试搭时可同条放，也可以分两条放。'],
+ ['银记天河南二路店 · 携程菜品记录','https://gs.ctrip.com/html5/you/foods/fooddetail/152/5331478.html','页面列有猪肝肉片肠和鲜虾牛肉肠。试搭用瘦肉表示肉片。'],
+ ['西关新联肠粉店 · OpenRice 多宝路片区菜品记录','https://jp.openrice.com/zh-cn/guangzhou/restaurants/district/%E5%A4%9A%E5%AE%9D%E8%B7%AF%E7%89%87%E5%8C%BA','在多宝路 88 号的新联店名下，可查到鸳鸯肠加蛋。鸳鸯搭配另见首条报道。'],
+ ['荔湾洞神坊醒记拉肠 · 新快报，2025 年','https://ep.ycwb.com/epaper/xkb/resfile/2025-09-18/A16/xkb20250918A16.pdf','记者记下了醒记的斋肠和肉肠，熟客还会配生滚粥。店里备有辣椒酱和豉油椒圈供食客自取。'],
+ ['荔银北京路店 · 携程食客分享','https://gs.ctrip.com/html5/you/foods/fooddetail/152/62564395.html','有食客写到王牌肠粉里有虾仁、牛肉和叉烧，配荔湾艇仔粥。这里按个人食记做试搭。']
+];
+const {names,preset,spokenNames,soy,onion,saySoy,sayOnion,customers,portions,byGuest,
+       match,parts,seq}=window.rollMenu;
+const phrase=r=>match(r)>=0?spokenNames[match(r)]:parts(r);
+const anchor=i=>'<a href="'+sources[i][1]+'" target="_blank" rel="noopener noreferrer">';
+const historyStack=[];
+let state=window.rollMenu.initial;
+function set(mutate,msg){
+ const mark=JSON.stringify(state);mutate();
+ if(mark!==JSON.stringify(state))historyStack.push(mark);
+ render(msg);
+}
+function apply(i){set(()=>state.rolls[state.index]=portions(i),'已换成'+preset[i][0]+'。')}
+function adjust(k,delta){
+ const r=state.rolls[state.index],n=(r[k]||0)+delta;
+ if(n<0)return;
+ set(()=>{if(n)r[k]=n;else delete r[k]},'第'+seq[state.index]+'条 · '+names[k]+(n?' '+n+' 份':'已去掉'));
+}
+function speak(){
+ const labels=state.rolls.map(phrase),all=labels.every(s=>s===labels[0]);
+ const order=all?(match(state.rolls[0])>=0?'来碟'+labels[0]:'三条都要'+labels[0]):'一碟三条，'+labels.map((s,i)=>'第'+seq[i]+'条'+s).join('，');
+ return customers[state.guest][4]+order+'。'+saySoy[state.soy]+'，'+sayOnion[state.onion]+(state.guest===3?'。':'，唔该！');
+}
+function render(msg=''){
+ const n=state.index,r=state.rolls[n],m=match(r);
+ $('undo').disabled=!historyStack.length;
+ $('picked').textContent='第'+seq[n]+'条已选　'+(parts(r,true)||'斋肠 · 不放馅料');
+ $('editTitle').textContent='第'+seq[n]+'条 · 选口味';
+ $('reference').innerHTML=m<0?'玩家自创 · 这条的选料或份数由你定。':preset[m][3]+' '+anchor(preset[m][2])+'查看出处 ↗</a>';
+ for(const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed',+b.dataset.pick===n);
+ for(const b of $('recipes').children) b.setAttribute('aria-pressed',+b.dataset.recipe===m);
+ for(const node of $('food').children){
+  const k=node.dataset.food,v=r[k]||0;
+  node.classList.toggle('on',v>0);
+  node.querySelector('output').textContent=v;
+  node.querySelector('[data-less]').disabled=!v;
+ }
+ for(const key of ['soy','onion'])for(const b of $(key).children)b.setAttribute('aria-pressed',+b.dataset.option===state[key]);
+ for(const [i,a] of state.rolls.entries()){
+  const j=match(a),b=$('rows').children[i];
+  b.innerHTML='<span class="seq">'+seq[i]+'</span><span class="orderHead"><b>'+(j<0?'自由混搭':preset[j][0])+'</b><em>'+(j<0?'玩家自创':j===11?'食客记录':'店家例子')+'</em></span><small>'+(parts(a,true)||'不放馅料')+'</small>';
+ }
+ $('finish').textContent=window.rollMenu.finish(state);
+ $('neighbor').textContent=customers[state.guest][0]+'点单';
+ $('cook').href='端框铺浆.html'+window.rollMenu.hash(state);
+ $('voice').textContent=speak();$('manual').hidden=true;
+ $('notice').textContent=msg||'点选一条，就能单独改馅。';
+ window.refreshDesktopOrder?.();
+}
+function button(node,text,fn){
+ const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;node.appendChild(b);return b;
+}
+preset.forEach((p,i)=>{button($('recipes'),p[0],()=>apply(i)).dataset.recipe=i});
+for(const [k,name] of Object.entries(names)){
+ const node=document.createElement('div');node.className='ingredient';node.dataset.food=k;
+ const add=()=>adjust(k,1);
+ const a=button(node,name,add);a.className='name';a.title='点一下加一份'+name;
+ const minus=button(node,'−',()=>adjust(k,-1));minus.dataset.less='';minus.setAttribute('aria-label','减少'+name);
+ const count=document.createElement('output');count.setAttribute('aria-label',name+'份数');node.appendChild(count);
+ const plus=button(node,'＋',add);plus.setAttribute('aria-label','增加'+name);
+ $('food').appendChild(node)
+}
+for(const [key,list] of [['soy',soy],['onion',onion]]){
+ list.forEach((v,i)=>{button($(key),v,()=>set(()=>state[key]=i)).dataset.option=i})
+}
+for(let i=0;i<3;i++){const row=button($('rows'),'');row.dataset.pick=i;row.className='order'}
+for(const b of document.querySelectorAll('[data-pick]'))b.onclick=()=>{
+ state.index=+b.dataset.pick;render('正在改第'+seq[state.index]+'条。');
+ if(!document.documentElement.dataset.phone&&b.closest('#rows')&&matchMedia('(max-width:735px)').matches)$('menu').scrollIntoView();
+};
+$('undo').onclick=()=>{if(historyStack.length){state=JSON.parse(historyStack.pop());render('已撤销上一步。')}};
+$('reset').onclick=()=>set(()=>state=byGuest(0),'回到陈伯的鲜虾肠。');
+$('plain').onclick=()=>apply(12);
+$('blank').onclick=()=>set(()=>{state.rolls=[{},{},{}];state.index=0},'三条都留白了，随你加料。');
+$('same').onclick=()=>set(()=>state.rolls=state.rolls.map(()=>({...state.rolls[state.index]})),'整碟同味，每条仍可单独改。');
+$('trio').onclick=()=>{
+ const sets=[[4,7,8],[0,2,3],[5,6,9],[10,11,12]];
+ const id=sets.findIndex(set=>set.every((a,i)=>a===match(state.rolls[i])));
+ set(()=>{state.rolls=sets[(id+1)%sets.length].map(portions);state.index=0},'三条三味，再点可换一组。');
+};
+$('new').onclick=()=>set(()=>state=byGuest((state.guest+1)%customers.length),'已换一张街坊单，可继续改。');
+function ticket(){
+ const list=state.rolls.map((a,i)=>'第'+seq[i]+'条　'+(match(a)<0?'玩家自创':preset[match(a)][0])+'（'+(parts(a,true)||'不放馅料')+'）');
+ return ['西关早市 · 布拉肠 · 一碟三条',customers[state.guest][0]+'「'+speak()+'」',...list,$('finish').textContent].join('\n');
+}
+$('copy').onclick=async()=>{
+ const body=ticket();
+ try{await navigator.clipboard.writeText(body)}
+ catch(e){
+  const area=$('manual');area.hidden=false;area.value=body;area.focus();area.select();area.setSelectionRange(0,body.length);
+  let copied=false;try{copied=document.execCommand('copy')}catch{}
+  if(!copied){$('notice').textContent='请长按下方文字手动复制。';return}
+  area.hidden=true;
+ }
+ $('notice').textContent='已复制对白、三条明细和调味。';
+};
+$('refs').innerHTML=sources.map(([name,,note],i)=>'<li>'+anchor(i)+name+' ↗</a>　'+note+'</li>').join('');
+render();
+</script>
+<script src="手机前厅.js"></script>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+ <linearGradient id="flower" x2=".2" y2="1"><stop stop-color="#ffab5c"/><stop offset=".48" stop-color="#fa5340"/><stop offset="1" stop-color="#bf2520"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#fae671"/><stop offset="1" stop-color="#497a34"/></linearGradient>
+ <g id="petal"><path d="M0 0C-12-9 -11-20 -2-19 Q0-18 1-19 C10-22 13-10 0 0" fill="url(#flower)" stroke="#a94721" stroke-width=".65"/></g>
+ <g id="kapok"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle fill="#ffcc50" stroke="#e78a20" r="4.6"/><circle fill="#fff5b0" r="2"/></g>
+ <g id="sprig"><path d="M15 21Q8 11 0 18Q6 23 15 21M34 31Q30 9 51 6Q49 15 34 31M47 32Q58 12 75 24Q70 33 47 32M45 34Q68 27 74 47Q59 48 45 34M41 33Q36 50 54 54Q55 45 41 33" fill="url(#leaf)" stroke="#996126" stroke-width=".8"/><use href="#kapok" transform="translate(23 16) rotate(-16) scale(.68)"/><use href="#kapok" transform="translate(39 32) rotate(9) scale(.94)"/></g>
+ <path id="right" d="m3 2 6 6-6 6"/>
+</defs></svg>
+<script src="11食记/碟头.js"></script>
+<script src="11食记/点单.js"></script>
+</body>
+</html>

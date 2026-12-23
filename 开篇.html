@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><script src="browser.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="手机画幅.js"></script>
+<script src="音效/交互声音.js"></script>
+
+<meta name="color-scheme" content="light">
+<title>灶急了！ · 食游中国篇</title>
+<script>
+/* Before the first paint, isolate the cover on cold launch only. */
+if(!location.hash && (window.__brandLaunch || window.__brandPreview)){
+  const html=document.documentElement;
+  if (!window.__brandPreview && matchMedia('(prefers-reduced-motion: reduce)').matches) html.dataset.brandEnd='reduced';
+  else {
+    html.classList.add('kindling');
+    window.brandDeadline=setTimeout(()=>{
+      if(!window.brandIntro){html.classList.remove('kindling');html.dataset.brandEnd='unavailable';window.coverScene?.sync()}
+    },4500);
+  }
+}
+</script>
+<script src="角色/角色.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#173e38}
+body{display:grid;place-items:center;color:#fff2bc;font-family:"Kaiti SC",STKaiti,KaiTi,serif;user-select:none;-webkit-user-select:none}
+main{overflow:hidden;width:min(100vw,150vh);width:min(100vw,150svh);aspect-ratio:3/2;isolation:isolate;position:relative;background:#d3eee8;box-shadow:0 0 48px #051e2070}
+.page,.art{position:absolute;inset:0;width:100%;height:100%}
+.art{display:block;pointer-events:none;object-fit:contain;-webkit-user-drag:none}
+button,a{position:absolute;display:block;border:0;background:transparent;padding:0;text-decoration:none;appearance:none;cursor:pointer;touch-action:manipulation;border-radius:50%;outline:0}
+button:focus-visible,a:focus-visible{outline:3px solid #fff8bb;outline-offset:3px;box-shadow:0 0 0 8px #145a4c}
+.gold{border-radius:999px;transition:box-shadow .18s,background-color .18s}
+@media(hover:hover) and (pointer:fine){.gold:hover{background-color:#ffec8420;box-shadow:0 0 22px #ffbe46c9,inset 0 0 14px #fff8b058}}
+.gold:focus-visible{outline:3px solid #fff8bb;box-shadow:0 0 0 8px #145a4c}
+.gold:active{background-color:#fcbc3b38}
+#guangdong{left:74.6%;top:50.8%;width:16.95%;height:10.15%}
+#province{left:51.6%;top:52.95%;width:14.6%;height:20.1%;clip-path:polygon(0 94%,19% 67%,27% 36%,58% 24%,80% 0,92% 18%,84% 33%,100% 51%,84% 62%,55% 73%,31% 81%,11% 100%)}
+@media(hover:hover) and (pointer:fine){#province:hover{background:radial-gradient(ellipse,#ffec9552,transparent 70%)}
+#province:hover~#guangdong,#dish:hover~#enter{box-shadow:0 0 24px #ffc847ce,inset 0 0 14px #ffdf9159}}
+#sound{left:92.7%;top:3.4%;width:4.9%;aspect-ratio:1}
+main.atlas #sound{left:89.65%;top:1.65%;width:6.65%}
+#sound[aria-pressed=false]::after{content:"";position:absolute;inset:46.8% 15%;border-radius:1em;background:#a63d21;box-shadow:0 0 0 1.6px #fff1c5;transform:rotate(-45deg)}
+#back{left:3.6%;top:1.5%;width:6.8%;aspect-ratio:1}
+#enter{left:13.7%;top:76.1%;width:29%;height:10.45%}
+#dish{left:9.4%;top:14.7%;width:38.3%;height:61.5%;border-radius:12%}
+.lock{height:22.6%;border-radius:25%}
+.lock:hover{background:radial-gradient(ellipse,#ffdb7a38,transparent 78%)}
+#shrimp{left:53.2%;top:15%;width:16.2%}
+#siuMai{left:71.6%;top:15%;width:16.5%}
+#tart{left:53.2%;top:38%;width:17.3%}
+#congee{left:71.7%;top:38%;width:17%}
+#milk{left:62.2%;top:61.4%;width:18%}
+#note{position:absolute;left:72%;bottom:8.5%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#fff3c6;background:#155a4ef2;border:2px solid #daa54f;border-radius:2em;padding:.44em 1.07em;box-shadow:0 3px 10px #4f2f1250;font-size:clamp(15px,min(1.65vw,2.475vh),31px)}
+.glint{position:absolute;pointer-events:none;width:2.35%;aspect-ratio:1;opacity:0;filter:drop-shadow(0 0 5px #ffb33a);animation:spark 4.6s ease-in-out infinite}
+.glint::before{content:"";position:absolute;inset:0;background:#fffec6;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+#weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#book{transform-origin:83% 56%}
+#book .g1{left:15.2%;top:68%;animation-delay:-1.4s}
+#book .g2{left:37%;top:74.9%;animation-delay:-.6s}
+/* 旧图册把锁与菜名画在纸上。牌面始终不透明，悬停时只提亮，点蒸笼也能进教学。 */
+#shrimp.lesson{left:53.35%;top:14.6%;width:16%;height:23.4%;border-radius:36% 36% 12% 12%;transition:background .2s}
+#shrimp.lesson .glint{width:14%;top:20%;left:5%;animation-delay:-1.9s}
+#shrimp.lesson .glint:nth-child(2){width:11%;top:54%;left:85%;animation-delay:-.2s}
+#shrimp.lesson:is(:hover,:focus-visible){background:radial-gradient(ellipse at 50% 39%,#fff5ae30 23%,#ffc65454 52%,transparent 72%)}
+#book .plaque{
+ display:flex;align-items:center;justify-content:center;gap:.38em;white-space:nowrap;
+ color:#fff5cf;font:calc(var(--u)*2.36)/1 ink,"Kaiti SC",serif;letter-spacing:.045em;
+ border:.105em solid transparent;border-radius:1.2em;
+ background:var(--glaze) padding-box,linear-gradient(#fffcca,#e89c27 42%,#ffdd67 79%,#ae581b) border-box;
+ text-shadow:0 .07em .075em #331606b0;
+ box-shadow:0 0 0 .06em #a85d23,inset 0 0 0 .043em #fff3a2,inset 0 -.12em .23em #3e1e1645,0 .15em .22em #70360777;
+ transition:filter .18s
+}
+#shrimp .plaque{--glaze:linear-gradient(#309273,#096854 57%,#095948);position:absolute;bottom:0;left:3%;width:94%;height:22.5%}
+#shrimp .plaque::before,#shrimp .plaque::after{content:"";width:.26em;height:.26em;transform:rotate(45deg);background:#ffe585;box-shadow:0 0 .12em #f2950f}
+#atlasShop{--glaze:linear-gradient(#dc6140,#b43a21 62%,#962817);left:60.7%;top:85.25%;width:19.4%;height:6.65%}
+#book #atlasShop{border-radius:.75em;font-size:calc(var(--u)*2.64)}
+#atlasShop svg{width:1.16em;height:1.16em;color:#ffe59a;filter:drop-shadow(0 1px 1px #7a2115)}
+#atlasShop::after{content:"";width:.34em;height:.34em;transform:rotate(45deg);border:solid #ffe59a;border-width:.11em .11em 0 0}
+#book .lesson:is(:hover,:focus-visible) .plaque,#book #atlasShop:is(:hover,:focus-visible){filter:brightness(1.12) drop-shadow(0 0 .18em #ffbb32)}
+#book #atlasShop:active,#book .lesson:active .plaque{filter:brightness(.92)}
+#atlasShop:not([hidden])~#note{left:50%;bottom:2.1%}
+@keyframes spark{0%,61%,100%{opacity:0;transform:scale(.42)}78%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@font-face{font-family:ink;src:url("03西关早市/制作源/ink.ttf");font-display:swap}
+#titleLayer,#relief{overflow:hidden;pointer-events:none}
+#titleTerrain{filter:drop-shadow(7px 18px 14px #1a514974)}
+#titleInk,#teamInk{position:absolute;pointer-events:none;display:block}
+#titleInk{left:4.296875%;top:1.5625%;width:31.51041667%;height:17.578125%}
+#teamInk{left:32.421875%;top:92.3828125%;width:35.15625%;height:4.4921875%;filter:drop-shadow(0 0 3px #fff8d8)}
+#teamWash{position:absolute;inset:91.5% 27% 1.7%;background:radial-gradient(ellipse,#fffcedc9 0%,#fff9df82 38%,transparent 70%)}
+#titleSea{position:absolute;inset:0;width:100%;height:100%}
+#island{filter:drop-shadow(9px 23px 16px #123a3573)}
+#south{filter:drop-shadow(0 6px 6px #ffae309e)}
+#gdMotion{position:absolute;left:50%;top:50%;width:20.3125%;height:31.25%;pointer-events:none;filter:drop-shadow(0 5px 5px #c9742c52)}
+#begin{left:38%;bottom:8.1%;width:24%;border-radius:2em;font:clamp(17px,min(2.25vw,3.375vh),48px)/1.64 ink,"Kaiti SC",serif;letter-spacing:.13em;color:#104e45;text-shadow:0 1px 3px #ffffed,1px 0 6px #fffdeb,0 0 12px #fffdeb;background:radial-gradient(ellipse,#fff9d9e6 4%,#fff9d9a6 40%,transparent 69%)}
+#begin:before,#begin:after{display:inline-block;content:"";border-radius:55% 0 55% 0;transform:rotate(45deg);width:.36em;height:.36em;vertical-align:middle;background:#c57d25;box-shadow:0 0 6px 1px #fff1ae;margin:0 .66em}
+.titlePage{cursor:pointer}
+#crest{filter:drop-shadow(0 6px 6px #7442175c) drop-shadow(0 0 10px #ffe58b);transform-origin:83% 56%}
+#crest img{clip-path:polygon(77.1% 51.1%,88.9% 51.1%,89.8% 51.6%,90.4% 52.4%,90.7% 53.4%,91.2% 54.1%,91.5% 55.6%,91.3% 57.4%,90.5% 58.5%,90.2% 59.7%,89.5% 60.5%,88.4% 60.9%,77.5% 60.9%,76.4% 60.2%,75.75% 59.15%,75.45% 58.4%,74.95% 57.55%,74.6% 56%,74.7% 54.9%,75.3% 53.7%,75.9% 53.1%,76.4% 51.95%)}
+#southSea{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#inset{clip-path:inset(79.78% 13.84% 4.40% 74.74% round .64%)}
+#toTitle{left:2.66%;top:3.4%;width:4.95%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff7da,#ffdea7);border:2px solid #db973e;box-shadow:0 0 0 1px #a86729,inset 0 0 0 2px #fff8e9,1px 3px 6px #75442566}
+#toTitle svg{display:block;width:76%;height:76%;margin:auto}
+@media(hover:hover) and (pointer:fine){#begin:hover{color:#914518;text-shadow:0 0 5px #fffdf4,0 0 12px #ffef9a}}
+html.kindling #stage{background:#fff6dc}
+html.kindling:not(.ignited) #stage>*{visibility:hidden}
+#brandCurtain{position:absolute;z-index:100;inset:0;width:100%;height:100%;outline:0;box-shadow:none;border-radius:0;cursor:pointer;background:none}
+#brandCurtain canvas{width:100%;height:100%;display:block}
+#brandCurtain::after{content:"跳过  ›";color:#743b16;background:#fff9dffc;border:1.6px solid #db943f;box-shadow:0 2px 5px #48230750;padding:.3em .78em .32em;border-radius:2em;position:absolute;right:2.7%;bottom:3.8%;font:clamp(15px,1.7vw,23px)/1.2 ink,"Kaiti SC",serif;opacity:0;transition:opacity .14s}
+#brandCurtain:focus-visible::after,#brandCurtain.prompt::after{opacity:.98}
+</style>
+<link rel="stylesheet" href="选角.css">
+<link rel="stylesheet" href="前厅适配.css">
+<link rel="stylesheet" href="手机前厅.css">
+</head>
+<body class="foyer cover">
+<main id="stage" aria-label="灶急了！ 食游中国篇">
+<section id="map" class="page" aria-label="中国地图">
+ <div id="titleLayer" class="page" role="img" aria-label="灶急了！ 食游中国篇。制作团队：星海音乐科技学院">
+   <img id="titleArt" class="art" src="云海纸面.webp" alt="" fetchpriority="high">
+   <div class="page" id="titleTerrain">
+    <img id="titleLand" class="art" src="序幕地貌.webp" alt="" fetchpriority="high">
+    <svg id="titleSea" viewBox="0 0 1536 1024" aria-hidden="true"><path d="M1110 706l-3 22m-7 34-11 23m-15 37-9 23" stroke="#335e4d" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>
+   </div>
+   <img id="titleInk" src="题签.svg" alt="">
+   <div id="teamWash"></div><img id="teamInk" src="落款.svg" alt="">
+ </div>
+ <div id="relief" class="page" hidden aria-hidden="true">
+   <img src="云海纸面.webp" class="art" alt="">
+   <div id="island" class="page">
+    <img src="02立体地图/主体.webp" id="mainland" class="art" alt="">
+    <img src="02立体地图/侧壁.webp" id="edge" class="art" alt="">
+    <img src="02立体地图/广东.webp" id="south" class="art" alt="">
+    <svg id="southSea" viewBox="0 0 1536 1024"><path d="M1110 706l-3 22m-7 34-11 23m-15 37-9 23" stroke="#335e4d" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>
+   </div>
+   <div id="crest" class="page"><img src="封面.webp" class="art" alt=""></div>
+ </div>
+ <img src="序幕.webp" class="art" id="inset" alt="南海诸岛">
+ <canvas id="weather" aria-hidden="true" width="1536" height="1024"></canvas>
+ <button id="begin" aria-label="轻点启程，展开立体地图">轻点启程</button>
+ <button id="toTitle" aria-label="返回封面" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24H10M22 12 10 24l12 12" fill="none" stroke="#8d491b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button id="province" tabindex="-1" aria-hidden="true" hidden></button>
+ <button id="guangdong" class="gold" aria-label="广东，打开广东美食图册" hidden></button>
+</section>
+<section id="book" class="page" aria-label="广东美食图册" hidden>
+ <img class="art" src="图册.webp" alt="广东美食图册。左页可进入西关，体验布拉肠制作。右页五款美食尚未开放。" draggable="false">
+ <span class="glint g1" aria-hidden="true"></span><span class="glint g2" aria-hidden="true"></span>
+ <button id="dish" tabindex="-1" aria-hidden="true"></button>
+ <a class="gold" id="enter" aria-label="布拉肠，走进西关" href="西关早市.html"></a>
+ <button class="lock" id="shrimp" data-food="虾饺" aria-label="虾饺，暂未开放"></button>
+ <a hidden id="learnShrimp" class="lesson" href="水晶虾饺.html" title="水晶虾饺教学 ⌘J"><span class="glint" aria-hidden="true"></span><span class="glint" aria-hidden="true"></span><span class="plaque">学做虾饺</span></a>
+ <button class="lock" id="siuMai" data-food="干蒸烧卖" aria-label="干蒸烧卖，暂未开放"></button>
+ <button class="lock" id="tart" data-food="蛋挞" aria-label="蛋挞，暂未开放"></button>
+ <button class="lock" id="congee" data-food="艇仔粥" aria-label="艇仔粥，暂未开放"></button>
+ <button class="lock" id="milk" data-food="双皮奶" aria-label="双皮奶，暂未开放"></button>
+ <a hidden id="atlasShop" class="plaque" href="星海小灶.html" title="星海小灶 ⌘K">
+  <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M5 17v11h22V17M11 28v-8h5v8M20 20h3M6 4h20l4 8H2ZM2 12v1a3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0v-1M9 12l2-8m5 8V4m7 8-2-8"/>
+  </svg>星海小灶
+ </a>
+ <button class="gold" id="back" aria-label="返回中国地图"></button>
+ <div id="note" role="status" aria-live="polite" hidden></div>
+</section>
+<button id="sound" class="gold" aria-label="音效" aria-pressed="true"></button>
+<button id="chefSwitch" hidden aria-haspopup="dialog" aria-controls="chefBook" aria-expanded="false" title="切换角色">
+ <canvas id="chefFace" width="256" height="256" aria-hidden="true"></canvas>
+ <span id="chefName"></span>
+ <svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M4 11h23l-6.5-6.5M28 21H5l6.5 6.5"/>
+ </svg>
+</button>
+</main>
+<dialog id="chefBook" aria-labelledby="chefHeading">
+ <div class="chefSheet">
+  <h2 id="chefHeading">
+   <svg viewBox="0 0 120 28" aria-hidden="true">
+    <g id="chefSwash" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+     <path d="M2 16c29 13 48-18 78-5q15 7 21 3M19 22c24-3 34-16 58-7"/>
+     <path d="M105 14q7-1 8-8 1 7 7 8-6 1-7 8-1-7-8-8Z" fill="currentColor" stroke="none"/>
+    </g>
+   </svg>
+   今天谁掌勺
+   <svg viewBox="0 0 120 28" aria-hidden="true"><use href="#chefSwash"/></svg>
+  </h2>
+  <div class="chefPair">
+   <button id="chooseQian" data-id="qian" aria-pressed="false">
+    <img src="角色/今天谁掌勺.webp" alt="" draggable="false" decoding="async">
+    <span>广阿绣</span><small>广绣 · 针线绣花</small>
+   </button>
+   <button id="chooseNi" data-id="ni" aria-pressed="false">
+    <img src="角色/今天谁掌勺.webp" alt="" draggable="false" decoding="async">
+    <span>广小彩</span><small>广彩 · 瓷上描金</small>
+   </button>
+  </div>
+  <button id="chefDismiss" aria-label="返回封面">
+   <svg viewBox="0 0 30 30" aria-hidden="true"><path d="m8 8 14 14M22 8 8 22" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" /></svg>
+  </button>
+ </div>
+</dialog>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),motion=matchMedia('(prefers-reduced-motion: reduce)');
+let quiet=false,audio,noticeTimer,refocus=false;
+function setMarketQuiet(value){
+  quiet=Boolean(value);
+  el('sound').setAttribute('aria-pressed',String(!quiet));
+  if(quiet&&audio?.state==='running')audio.suspend().catch(()=>{});
+}
+function chime(notes){
+  if(quiet)return;
+  try {
+    if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==='suspended')audio.resume().catch(()=>{});
+    notes.forEach((freq,i)=>{
+      const t=audio.currentTime+.004+i*.086,o=audio.createOscillator(),gain=audio.createGain();
+      o.type='sine';o.frequency.value=freq;
+      gain.gain.setValueAtTime(.0001,t);
+      gain.gain.exponentialRampToValueAtTime(.046/(1+i*.24),t+.011);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+.54);
+      o.connect(gain).connect(audio.destination);o.start(t);o.stop(t+.55);
+    });
+  }catch{}
+}
+el('sound').onclick=()=>{
+  setMarketQuiet(!quiet);
+  window.webkit?.messageHandlers?.marketSound?.postMessage(quiet);
+  if(!quiet)window.zaoSound('button')||chime([784,1046.5]);
+};
+function renderPage(){
+  const book=location.hash==='#atlas',wasBook=!el('book').hidden;
+  el('stage').classList.toggle('atlas',book);
+  el('map').hidden=book;el('book').hidden=!book;
+  clearTimeout(noticeTimer);el('note').hidden=true;
+  if(refocus&&book)el('enter').focus({preventScroll:true});
+  if(!book)window.mapTravel?.change(location.hash==='#map',wasBook,refocus,wasBook);
+  window.coverScene?.sync();
+  if(window.coverScene&&!refocus&&!motion.matches&&book!==wasBook){
+    const page=el(book?'book':'map');
+    page.getAnimations().forEach(a=>a.cancel());
+    page.animate([{opacity:.48,transform:book?'scale(.97)':'none'},{opacity:1,transform:'none'}],
+      {duration:230,easing:'cubic-bezier(.23,1,.32,1)'});
+  }
+  refocus=false;
+}
+el('province').onclick=el('guangdong').onclick=e=>{
+  if(!window.mapTravel?.usable||location.hash!=='#map')return;
+  refocus=e.detail===0;window.zaoSound('button')||chime([523.25,659.25,784]);location.hash='atlas';
+};
+function closeBook(byKeyboard){
+  refocus=byKeyboard;window.zaoSound('button')||chime([784,523.25]);
+  location.hash='map';
+}
+el('back').onclick=e=>closeBook(e.detail===0);
+el('dish').onclick=()=>el('enter').click();
+el('enter').addEventListener('click',()=>window.zaoSound('button')||chime([659.25,784]));
+if(window.teaDesktop){
+  const lesson=el('learnShrimp'),shop=el('atlasShop');
+  el('shrimp').replaceWith(lesson);lesson.id='shrimp';
+  lesson.hidden=shop.hidden=false;
+  el('book').querySelector('img').alt='广东美食图册。左页可走进西关学做布拉肠，右页可学做水晶虾饺或进入星海小灶。';
+  for(const link of [lesson,shop])link.addEventListener('click',()=>window.zaoSound('button')||chime([659.25,784]));
+}
+for(const b of document.querySelectorAll('.lock')){
+  b.onclick=()=>{
+    clearTimeout(noticeTimer);chime([392]);
+    el('note').textContent=b.dataset.food+'暂未开放';
+    el('note').hidden=false;
+    if(!motion.matches)el('note').animate([{opacity:.3},{opacity:1}],{duration:160});
+    noticeTimer=setTimeout(()=>el('note').hidden=true,1600);
+  };
+}
+addEventListener('keydown',e=>{
+  if(el('chefBook').open||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+  const book=location.hash==='#atlas';
+  if(e.key==='Escape'){e.preventDefault();if(book)closeBook(true);else if(location.hash==='#map')el('toTitle').click()}
+  if(e.key==='Enter'&&document.activeElement===document.body){
+    e.preventDefault();el(book?'enter':location.hash==='#map'?'guangdong':'begin').click();
+  }
+});
+addEventListener('hashchange',renderPage);
+addEventListener('pageshow',event=>{if(event.persisted)renderPage()});
+renderPage();
+</script>
+<script src="选角.js"></script>
+<script src="风物.js"></script>
+<script src="纸鸢.js"></script>
+<script src="地标.js"></script>
+<script src="02立体地图/浮起/轨迹.js"></script>
+<script src="02立体地图/启程.js"></script>
+<script>mapTravel.launch()</script>
+<script src="开卷.js"></script>
+<script src="00片头/墨迹.js"></script>
+<script src="00片头/眼神.js"></script>
+<script src="00片头/宫灯.js"></script>
+<script src="00片头/茶市.js"></script>
+<script src="00片头/绒羊.js"></script>
+<script src="00片头/三羊.js"></script>
+<script src="00片头/锅气.js"></script>
+<script src="手机前厅.js"></script>
+<script src="00片头/开灶.js"></script>
+</body>
+</html>

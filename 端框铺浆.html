@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><script src="browser.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="手机画幅.js"></script>
+<script src="音效/交互声音.js"></script>
+
+<meta name="color-scheme" content="light">
+<title>灶急了！ · 食游中国篇 · 端框铺浆</title>
+<script src="角色/角色.js"></script>
+<style>
+@font-face{font-family:ink;src:url("03西关早市/制作源/ink.ttf");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;margin:0;background:radial-gradient(ellipse,#8c431f,#281406 90%);color:#733514;font:32px/1.35 ink,"Kaiti SC",STKaiti,serif}
+[hidden]{display:none!important}
+#stage{position:absolute;top:50%;left:50%;width:1536px;height:1024px;transform:translate(-50%,-50%);isolation:isolate;overflow:hidden;touch-action:none;background:#75421d;box-shadow:0 4px 100px #180502cc}
+.full{position:absolute;inset:0;width:1536px;height:1024px;pointer-events:none;display:block}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+#pour{clip-path:polygon(0 0,79% 0,79% 22%,100% 22%,100% 100%,0 100%)}
+#header{clip-path:inset(0 0 83.8% 0)}
+#shadow{position:absolute;top:767px;left:133px;width:1260px;height:176px;background:radial-gradient(ellipse closest-side,#301000cb 0%,#381305a1 67%,#37170500);transform-origin:center;pointer-events:none}
+#avatar{position:absolute;width:194px;height:206px;left:233px;top:210px;transform-origin:52% 88%;filter:drop-shadow(2px 4px 4px #45130463)}
+button,a{display:block;background:none;border:0;cursor:pointer;padding:0;appearance:none;color:inherit;text-decoration:none;font:inherit;text-align:center;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:4px solid #fff1ae;box-shadow:0 0 0 9px #196957;outline-offset:2px}
+#pad{position:absolute;left:0;top:416px;width:100%;height:608px;cursor:grab;outline:none;touch-action:none;-webkit-touch-callout:none}
+#pad.held{cursor:grabbing}
+#pad.finished{cursor:default}
+#pad.keys:focus-visible{outline:3px solid #ffdb7c;outline-offset:-9px;border-radius:32px}
+.hot{position:absolute;border-radius:50%;width:84px;height:84px;top:27px;transition:background-color .16s,box-shadow .16s}
+#back{left:23px}#sound{right:23px}
+#sound[aria-pressed=false]::after{content:"";position:absolute;left:13px;top:39px;width:57px;height:6px;border-radius:4px;transform:rotate(-45deg);background:#a73b18;box-shadow:0 0 0 2px #fff4d2}
+#steps{position:absolute;top:16px;left:321px;width:900px;height:142px;display:flex}
+#steps button{width:20%;height:100%;border-radius:38px}
+#steps button:active,.hot:active{background-color:#ffd34d36}
+@media(hover:hover) and (pointer:fine){.hot:hover{background-color:#fff58b30;box-shadow:0 0 23px #ffd15eab}#avatar:hover{filter:drop-shadow(0 1px 8px #ffe175)}.action:hover{filter:brightness(1.08)}#steps button:hover{background-color:#ffd66020}}
+html[data-chef="ni"] #face{transform:none}
+#face{transform:scaleX(-1);width:100%;height:100%;display:block;pointer-events:none}
+#artPrompt{pointer-events:none;position:absolute;left:471px;top:906px;width:594px;height:98px;overflow:hidden;clip-path:path("M 3 50 Q 3 31 36 27 Q 46 0 80 2 L 519 2 Q 548 3 557 29 Q 590 31 591 50 Q 588 67 557 72 Q 546 95 521 95 L 74 95 Q 43 95 36 70 Q 4 67 3 50 Z")}
+#artPrompt img{position:absolute;left:-471px;top:-906px;width:1536px}
+#tip{position:absolute;left:49px;top:13px;height:70px;width:495px;text-align:center;display:flex;align-items:center;justify-content:center;border-radius:25px;color:#fff6d4;letter-spacing:2px;background:linear-gradient(#167565,#176456 56%,#115746);font-size:44px;text-shadow:0 2px 2px #143c31;white-space:nowrap}
+#result{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:25px;left:194px;width:1148px}
+.action{display:flex;justify-content:center;align-items:center;padding:8px 28px;min-height:68px;font-size:32px;line-height:1.2;border:3px solid #d48225;color:#753508;border-radius:36px;background:linear-gradient(#fffbe5,#ffdca9);box-shadow:0 0 0 2px #944811,inset 0 1px 0 2px #fffacd,1px 4px 9px #43250988;text-shadow:0 1px #fffacb}
+.action:active{transform:scale(.97)}
+.action.jade{background:linear-gradient(#23887a,#105a4b);color:#fff6d9;text-shadow:0 1px 2px #073d34}
+#result .action{width:224px}
+#toFill span{margin-left:.4em;font:1.1em/1 system-ui}
+#sheet{position:absolute;inset:0;background:#28100659;display:grid;place-items:center}
+.card{width:795px;border:4px solid #df9e3e;border-radius:46px;background:radial-gradient(ellipse at 42% 18%,#fffbec,#ffebc9 87%);padding:35px 46px 42px;box-shadow:0 0 0 3px #8b4c19,0 0 0 6px #ffe4a1,0 15px 42px #31120182,inset 0 0 0 7px #fffae2,inset 0 0 0 10px #e4ab51;position:relative}
+.card h1{text-align:center;font-size:51px;font-weight:400;letter-spacing:.12em;margin:0 0 20px;color:#175f50}
+.card p{margin:12px 0}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;max-height:270px;overflow:auto;border-block:2px solid #d3a25b;padding:17px 28px;color:#663219;background:#ffe6ba6b;line-height:1.45}
+#stats{display:flex;justify-content:space-between;color:#15695a;padding:7px 0;font-size:30px}
+#instruction{font-family:"Kaiti SC",STKaiti,serif;font-size:27px;line-height:1.5;color:#794922}
+#actions{margin-top:25px;display:flex;justify-content:space-between;gap:10px}
+#actions .action{font-size:29px;min-height:59px;padding-inline:22px}
+#close{position:absolute;right:33px;top:34px;width:54px;height:54px;border-radius:50%;font:38px/54px system-ui;color:#955212}
+#scale{position:absolute;top:193px;left:551px;padding:11px 25px;display:flex;gap:32px;font-size:27px;border-radius:36px;box-shadow:0 2px 6px #59280a88;background:#fff5d6f8;border:3px solid #cc8a2e}
+#scale span:before{background:var(--c);border:1px solid #be8e5c;height:20px;width:20px;border-radius:5px;display:inline-block;content:"";margin-right:8px;vertical-align:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="灶台画布.css">
+</head>
+<body>
+<main id="stage" aria-label="西关布拉肠，铺浆">
+  <img class="full" id="kitchen" src="05铺浆/灶台.webp" alt="">
+  <div id="shadow" hidden></div>
+  <canvas class="full" id="wood" width="1536" height="1024" hidden></canvas>
+  <img class="full" id="pour" src="05铺浆/倒浆.webp" alt="左手扶框，右手将米浆倒在白布上">
+  <img class="full" id="header" src="05铺浆/灶台.webp" alt="">
+  <canvas class="full" id="fx" width="1536" height="1024" aria-hidden="true"></canvas>
+  <div id="pad" tabindex="0" role="application" aria-label="按住布框左右往返拖动，或按方向键。松手放平。按空格查看点单和提示，完成后按回车去下馅"></div>
+  <div id="artPrompt" hidden><img src="05铺浆/倒浆.webp" alt=""><div role="status" id="tip">左右拖动，铺匀米浆</div></div>
+  <a href="西关早市.html" class="hot" id="back" title="回西关早市" aria-label="返回西关早市"></a>
+  <button class="hot" id="sound" aria-pressed="true" title="音效" aria-label="音效"></button>
+  <button id="avatar" aria-label="查看点单和铺浆提示" title="查看点单与重来"><canvas id="face" width="384" height="408"></canvas></button>
+  <nav id="steps" aria-label="布拉肠制作步骤"><button id="help" title="铺浆 · 查看提示与点单" aria-label="铺浆，查看提示与点单"></button>
+    <button id="fillStep" aria-label="下馅" title="铺匀米浆后去下馅"></button><button aria-label="蒸制"></button><button aria-label="刮粉"></button><button aria-label="淋汁"></button></nav>
+  <div id="scale" hidden><span style="--c:#c69362">裸布</span><span style="--c:#fffdf1">薄匀</span><span style="--c:#80c4bc">偏厚</span><span style="--c:#167576">积浆</span></div>
+  <div id="result" hidden><button class="action" id="again">再铺一次</button><a class="action jade" id="toFill" title="去下馅（回车）">去下馅 <span aria-hidden="true">›</span></a></div>
+  <div id="sheet" hidden>
+    <section role="dialog" class="card" aria-modal="true" aria-labelledby="ticket">
+      <button id="close" aria-label="关闭">×</button>
+      <h1 id="ticket">西关点单纸</h1>
+      <p id="note"></p>
+      <div id="stats"><span>铺开 <b id="coverage"></b></span><span>薄匀 <b id="even"></b></span><span id="badge"></span></div>
+      <p id="instruction">按住布框，向左、向右各停一小会儿。等米浆流到边上，再轻轻往回带。铺开九成二、薄匀八成，来回倾过后松手放平，就能拿到三颗星。</p>
+      <div id="actions"><a id="adjust" class="action" href="口味试搭.html">改口味</a><button class="action" id="reset">重新铺</button><button class="action" id="heat" aria-pressed="false">看厚度</button><button class="action jade" id="resume">继续</button></div>
+    </section>
+  </div>
+  <div hidden><span id="read"></span><span id="mass"></span><span id="lifts"></span></div>
+</main>
+<img hidden id="hands" src="05铺浆/端框.webp" alt="">
+<img hidden id="portraits" alt="">
+<script>
+document.getElementById('portraits').src=window.chefSheet(window.chefID);
+const avatarButton=document.getElementById('avatar');
+avatarButton.setAttribute('aria-label',window.chefName+'，查看点单和铺浆提示');
+avatarButton.title=window.chefName+' · 查看点单与重来';
+</script>
+<script src="05铺浆/动作贴图.js"></script>
+<script src="05铺浆/衣袖.js"></script>
+<script src="05铺浆/布框物理.js"></script>
+<script src="05铺浆/米浆材质.js"></script>
+<script src="05铺浆/端框.js"></script>
+<script src="05铺浆/灶火.js"></script>
+<script src="06下馅/订单.js"></script>
+<script src="灶台画布.js"></script>
+<script src="05铺浆/铺浆.js"></script>
+</body></html>

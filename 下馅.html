@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><script src="browser.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="手机画幅.js"></script>
+<script src="音效/交互声音.js"></script>
+
+<title>灶急了！ · 食游中国篇 · 下馅</title>
+<script src="角色/角色.js"></script>
+<script src="06下馅/订单.js"></script>
+<link rel="stylesheet" href="06下馅/下馅.css">
+<link rel="stylesheet" href="07蒸制/蒸制.css">
+<link rel="stylesheet" href="08刮粉/刮粉.css">
+<link rel="stylesheet" href="09淋汁/淋汁.css">
+<link rel="stylesheet" href="灶台画布.css">
+<link rel="stylesheet" href="10上桌/上桌.css">
+</head>
+<body>
+<main id="stage" aria-label="西关早市 · 布拉肠下馅">
+  <img id="kitchen" class="full" src="06下馅/铺匀.webp" alt="米浆已铺匀，竹布框放平在西关早市的木案上。">
+  <canvas class="full" id="paint" aria-hidden="true" width="2304" height="1536"></canvas>
+  <div id="zone" class="full" role="application" tabindex="0" aria-label="下馅，沿金线横向拖动筷子，或按左右方向键选位置，按空格放下" aria-describedby="tip"></div>
+  <div id="steamScene" hidden>
+    <img class="full" id="stove" src="07蒸制/入笼.webp" alt="西关布拉肠蒸柜与竹轨">
+    <canvas class="full" id="steamTray" aria-hidden="true" width="2304" height="1536"></canvas>
+    <canvas class="full" id="steamArt" aria-hidden="true" width="2304" height="1536"></canvas>
+    <div id="steamZone" class="full" tabindex="0" role="application" aria-label="上推布框，前两轮进黄区点一下，第三轮下拉出笼。" aria-describedby="steamHint"></div>
+    <footer>
+      <button class="action" id="steamOrders">看点单</button>
+      <strong id="steamHint" role="status">向上推，送布框入笼</strong>
+      <button class="action jade" id="steamAction">推入蒸笼</button>
+      <button class="action" id="steamRetry" hidden>再蒸一次</button>
+      <button class="action jade" id="toScrape" hidden>去刮粉 〉</button>
+    </footer>
+  </div>
+  <div id="scrapeScene" hidden>
+    <img class="full" src="08刮粉/案板.webp" alt="西关早市的抹油案板">
+    <canvas class="full" id="rollArt" width="2304" height="1536" aria-hidden="true"></canvas>
+    <div id="sauceHud" hidden>
+      <strong id="sauceOrder"></strong>
+      <div id="sauceScale" aria-hidden="true"><i></i><b></b></div>
+      <span id="sauceLevel"></span>
+    </div>
+    <div class="full" id="scrapeZone" tabindex="0" role="application" aria-label="从右向左拖动木柄刮板，分三次卷起肠粉。也可以按左方向键或空格。" aria-describedby="scrapeHint"></div>
+    <footer>
+      <button class="action jade" id="toSoy" hidden>去淋汁 〉</button>
+      <button class="action" id="scrapeOrders">看点单</button>
+      <strong id="scrapeHint" role="status"></strong>
+      <button class="action jade" id="scrapeNext">向左刮</button>
+      <button class="action jade" id="scrapeRetry" hidden>再刮一次</button>
+    </footer>
+  </div>
+  <button class="hot" id="back" aria-label="返回"></button><button class="hot" id="sound" title="音效" aria-label="音效" aria-pressed="true"></button>
+  <nav aria-label="布拉肠制作步骤">
+    <button id="previous" title="重新铺浆" aria-label="铺浆，已完成"></button>
+    <button id="help" aria-current="step" aria-label="下馅，查看订单"></button>
+    <button id="steamStep" disabled aria-label="完成下馅后蒸制"></button><button id="scrapeStep" disabled aria-label="出笼后刮粉"></button><button id="soyStep" disabled aria-label="上碟后淋汁"></button>
+  </nav>
+  <button id="avatar" title="看看西关点单纸" aria-label="查看点单纸"><canvas id="face" width="384" height="408"></canvas></button>
+  <button id="ticket" aria-label="看完整点单">
+    <span id="guest"></span>
+    <span class="dish"><b id="dish"></b><span id="sub"></span></span>
+    <span class="stamp" aria-hidden="true">西<br>关</span>
+  </button>
+  <footer>
+    <button class="action" id="undo">撤回一笔</button>
+    <strong id="tip" role="status"></strong>
+    <button class="action" id="order">看点单</button>
+    <button class="action" id="retry" hidden>再来一次</button>
+    <button class="action jade" id="plain" hidden>留白就好</button>
+    <button id="toSteam" class="action jade" hidden>去蒸制 〉</button>
+    <a class="action jade" id="home" href="西关早市.html" hidden>回早市</a>
+  </footer>
+  <div id="curtain" hidden>
+    <section role="dialog" aria-modal="true" aria-labelledby="heading">
+      <button id="close" aria-label="收起">×</button>
+      <h1 id="heading">西关点单纸</h1>
+      <p id="detail"></p>
+      <ol id="rolls"></ol>
+      <p id="guide">沿着金线横拖，馅料会跟着手势落下。松手换料，哪里还亮着，轻点一下就能补上。</p>
+      <div class="choices">
+        <a class="action" id="again">重铺浆</a>
+        <a class="action" id="adjust">改口味</a>
+        <a class="action" href="西关早市.html">回早市</a>
+        <button class="action jade" id="resume">继续</button>
+      </div>
+    </section>
+  </div>
+</main>
+<img hidden id="herbs" src="06下馅/葱蛋.webp" alt="">
+<img hidden id="loose" src="06下馅/散馅.webp" alt="">
+<img hidden id="food" src="06下馅/鲜料.webp" alt="">
+<img hidden id="stick" src="06下馅/竹筷.webp" alt="">
+<img hidden id="ewer" src="09淋汁/执壶.webp" alt="">
+<img hidden id="riceFolds" src="08刮粉/米卷.webp" alt="">
+<img hidden id="bluePlate" src="08刮粉/青花碟.webp" alt="">
+<img hidden id="blade" src="08刮粉/刮板.webp" alt="">
+<img hidden id="scrapeHand" src="08刮粉/掌勺.webp" alt="">
+<img hidden id="scorch" src="07蒸制/焦皮.webp" alt="">
+<img hidden id="parts" src="07蒸制/木棉.webp" alt="">
+<img hidden id="hands" src="05铺浆/端框.webp" alt="">
+<img hidden id="pour" src="05铺浆/倒浆.webp" alt="">
+<script src="05铺浆/动作贴图.js"></script>
+<script src="05铺浆/衣袖.js"></script>
+<script src="灶台画布.js"></script>
+<script src="06下馅/下馅.js"></script>
+<script src="07蒸制/竹轨.js"></script>
+<script src="07蒸制/蒸制.js"></script>
+<script src="08刮粉/米皮.js"></script>
+<div id="hospitality" role="dialog" aria-modal="true" aria-label="西关茶座" hidden tabindex="-1">
+  <canvas class="salonArt" id="teaScene" aria-hidden="true"></canvas>
+  <canvas class="salonArt" id="teaMist" aria-hidden="true"></canvas>
+  <button class="teaIcon" id="serveBack" aria-label="返回淋汁"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 11 9 24l13 13M9 24h30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></svg></button>
+  <button class="teaIcon" id="serveSound" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M6 17h8l11-9v32l-11-9H6z"/><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M31 16q6 8 0 16M37 10q10 14 0 28"/><path d="M6 38 43 9"/></g></svg></button>
+  <button id="tasteRoll" tabindex="-1" aria-label="请街坊尝尝" hidden></button>
+  <button id="dishReady" class="teaKey" hidden></button>
+  <aside id="verdict" aria-live="polite" hidden>
+    <h2><span id="diner"></span><span class="redStamp">西<br>关</span></h2>
+    <p id="teaReply"></p>
+    <div id="teaScore"><span>淋汁</span><span id="teaStars"></span></div>
+    <div id="wholeScore"></div>
+    <button id="recordNote" hidden></button>
+  </aside>
+  <button id="serveNext" class="teaKey" hidden></button>
+  <button id="serveAgain" class="teaKey pale" hidden>重新淋</button>
+  <button id="serveHome" class="teaKey" hidden>回早市 〉</button>
+</div>
+<script src="12星海小灶/生意.js"></script>
+<script src="10上桌/影片/盘位.js"></script>
+<script src="10上桌/上桌.js"></script>
+<script src="09淋汁/淋汁.js"></script>
+<script src="08刮粉/刮粉.js"></script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="手机画幅.js"></script>
+<script src="音效/交互声音.js"></script>
+
+<title>灶急了！ · 食游中国篇 · 西关早市</title>
+<script src="角色/角色.js"></script>
+<style>
+@font-face{font-family:ink;src:url("03西关早市/制作源/ink.ttf");font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:#083e3a}body{min-height:100vh;min-height:100svh;display:grid;place-items:center;font-family:ink,"Kaiti SC",STKaiti,KaiTi,serif;color:#63300e;background:linear-gradient(#002829,#0a5750 36%,#296553 49%,#cc9d62 72%,#fce3c6);overflow:hidden}
+button,a{touch-action:manipulation;appearance:none;text-decoration:none;color:inherit;border:none;padding:0;background:none;cursor:pointer;font:inherit;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible{outline:3px solid #fff4ae;outline-offset:4px;box-shadow:0 0 0 7px #0e6262}
+#stage{--u:min(1vw,1.5svh);position:relative;width:min(100vw,150svh);aspect-ratio:1.5;isolation:isolate;user-select:none}
+#view,#fx{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}#view{display:block;z-index:-2}#fx{z-index:1}
+#stage:not([data-page=market]){box-shadow:0 0 50px #32150b61}
+#stage:not([data-page=market]) #view{border-radius:1.5%}
+.paper,.jade{border:2px solid #d48b33;box-shadow:inset 0 0 0 1px #fff2ae,inset 0 -3px 6px #c6652463,0 1px 0 1px #964815,0 4px 7px #6327064d;background:linear-gradient(#fffbe7,#ffdfab);text-shadow:0 1px #fff6e8}
+.jade{border-color:#c48932;background:linear-gradient(#248477,#07574e);color:#fff8d6;box-shadow:inset 0 0 0 1px #ffea94,0 1px 0 1px #7b431d,0 3px 5px #63270650;text-shadow:0 1px #083d35}
+#name,.round,.key{position:absolute;z-index:2}
+#name{top:3.7%;left:10.2%;font-size:max(22px,calc(var(--u)*3));letter-spacing:.08em;padding:.22em .86em .23em;line-height:1.05;border-radius:.72em .48em .71em .46em;margin:0;font-weight:normal}
+#name svg{position:absolute;width:1.76em;height:1.3em;filter:drop-shadow(0 1px 1px #70310a60)}
+#name .east{right:-.58em;top:-.73em}#name .west{left:-.7em;bottom:-.48em;transform:rotate(186deg) scale(.85)}
+.round{width:max(40px,calc(var(--u)*5));aspect-ratio:1;top:3%;border-radius:50%;color:#85460e}
+.round svg{width:62%;height:62%}#sound{right:3%}#back,#returnBook{left:3%}#sound[aria-pressed=false] .wave,#sound[aria-pressed=true] .mute{display:none}
+.hot{position:absolute;border-radius:32%;z-index:0}.hot::after{content:attr(aria-label);position:absolute;bottom:100%;white-space:nowrap;border-radius:2em;background:#173e37ee;color:#fff1c1;font:500 clamp(14px,1.5vw,22px)/1.35 "Kaiti SC",KaiTi,serif;pointer-events:none;opacity:0;transition:opacity .18s;padding:.32em .84em;box-shadow:0 2px 5px #421e1730}
+.hot:focus-visible::after{opacity:1}
+@media(hover:hover){.hot:hover:after{opacity:1}}
+#chen{left:53.9%;top:36.7%;width:11.6%;height:27%}#stall{left:23.5%;top:39%;width:20%;height:25%}#girl{left:43%;top:42%;width:9%;height:23%}
+#tree{left:66.5%;width:24%;top:18%;height:33%}#boat{left:41%;width:18%;top:71%;height:12.5%}
+#glint{position:absolute;left:60.66%;top:40%;width:3.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 11px 5px #ffcc47b5,inset 0 0 7px 2px #ffffdbb0;pointer-events:none;animation:light 2s ease-in-out infinite}
+@keyframes light{50%{box-shadow:0 0 26px 8px #ffbe23f0,inset 0 0 8px 2px #ffffdb9e}}
+.key{font-size:max(17px,calc(var(--u)*1.96));bottom:5%;right:4.5%;border-radius:2.6em;letter-spacing:.05em;padding:.4em .95em;gap:.5em}
+.key svg,.next svg{width:.58em;height:.87em;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.next,.minor{min-height:2.2em;white-space:nowrap;gap:.34em;padding:.28em .82em;border-radius:1.7em;line-height:1.18}
+.next,.key,.round,.minor{transition:filter .12s,translate .15s}
+.next:hover,.key:hover,.round:hover,.minor:hover{filter:brightness(1.09);translate:0 -2px}
+.next:active,.key:active,.round:active,.minor:active{translate:0 1px}
+#dialog{position:absolute;z-index:3;left:6%;bottom:2.7%;width:88%;padding:.62em .94em;border-radius:1em;display:flex;align-items:center;gap:.65em;font-size:max(17px,calc(var(--u)*1.97));background:linear-gradient(100deg,#fff4d8,#fff8e6 54%,#fce6cb)}
+#dialog strong{display:inline-flex;color:#a83120;white-space:nowrap;padding:.24em .37em;border:2px solid;border-radius:.24em;letter-spacing:.045em;line-height:1.05;font-weight:400;transform:rotate(-3deg)}
+#dialog p{margin:0;flex:1;line-height:1.37;letter-spacing:.02em}
+#dialog .minor{border:1px solid #ac6132;color:#75401d}
+#actions{display:flex;align-items:center;gap:.48em}
+@media(max-aspect-ratio: 11/12){
+body{background:linear-gradient(#002829 18%,#0a5750 38%,#296553 49%,#cc9d62 63%,#fce3c6 81%)}
+body{background:linear-gradient(#002829 calc(50% - 32vw),#fce3c6 calc(50% + 32vw))}
+#name{top:-31%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(23px,6.6vw,38px)}
+.round{top:-30%}#sound{right:4%}#back,#returnBook{left:4%}
+#stage:not([data-page=market]) #view{border-radius:0}
+.key{right:50%;transform:translateX(50%);bottom:-34%;white-space:nowrap;padding:.6em 1.2em;font-size:clamp(18px,5.1vw,28px)}
+#dialog{left:3%;width:94%;bottom:auto;top:93%;gap:.55em;flex-wrap:wrap;padding:.76em .9em;font-size:clamp(17px,4.8vw,25px)}#dialog p{min-width:64%}#actions{margin-left:auto}
+}
+@media(max-height:430px) and (orientation:landscape){#dialog{font-size:15px;width:96%;left:2%;padding:.42em .72em}.round{width:36px}#name{font-size:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#marketPop{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#stage.rising #view,#stage.rising #talk,#stage.rising #glint{opacity:0}
+#stage.rising #talk{transition:none}
+#stage.rising .hot::after{display:none}
+@media(prefers-reduced-motion:reduce){#stage.rising #view,#stage.rising #talk,#stage.rising #glint{opacity:1}}
+#menuCounter{left:4.5%;right:auto;gap:.35em}
+#menuCounter svg{width:1.24em;height:1.22em;stroke-width:1.9}
+#streetShop{left:50%;transform:translateX(-50%);right:auto;white-space:nowrap;gap:.38em;border-radius:.76em;padding-inline:1em;color:#fff6d5;text-shadow:0 1px 2px #611d0b;background:linear-gradient(#dc6140,#b43a21 62%,#962817)}
+#streetShop .awning{width:1.2em;height:1.2em;stroke-width:2.15;color:#ffe59a}
+#streetShop .blossoms{position:absolute;right:-.74em;top:-.71em;width:1.56em;height:1.15em;stroke:none;filter:drop-shadow(0 1px 1px #73331a76);pointer-events:none}
+#stage.rising #menuCounter,#stage.rising #streetShop{visibility:hidden}
+.street #stage.counterOpen .key{min-height:max(41px,2.28em)}
+@media(min-aspect-ratio:11/12){.street #stage.counterOpen .key{bottom:3.25%}}
+@media(max-aspect-ratio:11/12){
+ .street #stage.counterOpen .key{font-size:calc(var(--u)*2.35);padding:.5em .95em;white-space:nowrap}
+ .counterOpen #menuCounter{transform:none}
+ .counterOpen #talk{right:4.5%;transform:none}
+}
+</style>
+<link rel="stylesheet" href="前厅适配.css">
+<link rel="stylesheet" href="手机前厅.css">
+<body class="foyer street">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+ <linearGradient id="flower" x2=".2" y2="1"><stop stop-color="#ffab5c"/><stop offset=".48" stop-color="#fa5340"/><stop offset="1" stop-color="#bf2520"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#fae671"/><stop offset="1" stop-color="#497a34"/></linearGradient>
+ <g id="petal"><path d="M0 0C-12-9 -11-20 -2-19 Q0-18 1-19 C10-22 13-10 0 0" fill="url(#flower)" stroke="#a94721" stroke-width=".65"/></g>
+ <g id="kapok"><use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/><circle fill="#ffcc50" stroke="#e78a20" r="4.6"/><circle fill="#fff5b0" r="2"/></g>
+ <g id="sprig"><path d="M15 21Q8 11 0 18Q6 23 15 21M34 31Q30 9 51 6Q49 15 34 31M47 32Q58 12 75 24Q70 33 47 32M45 34Q68 27 74 47Q59 48 45 34M41 33Q36 50 54 54Q55 45 41 33" fill="url(#leaf)" stroke="#996126" stroke-width=".8"/><use href="#kapok" transform="translate(23 16) rotate(-16) scale(.68)"/><use href="#kapok" transform="translate(39 32) rotate(9) scale(.94)"/></g>
+ <path id="right" d="m3 2 6 6-6 6"/>
+</defs></svg>
+<main class="rising" id="stage" data-page="market">
+ <img id="view" alt="晨光照进西关，骑楼下的布拉肠木档、两位街坊、木棉和河涌上的小艇" draggable="false">
+ <canvas id="fx" aria-hidden="true" width="1620" height="1080"></canvas>
+ <div id="square">
+  <a id="returnBook" class="paper round" href="开篇.html#atlas" aria-label="回广东美食图册" title="回广东美食图册"><svg viewBox="0 0 36 36"><path d="M31 18H6m11-11L6 18l11 11" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <h1 id="name" class="paper"><svg class="west" viewBox="0 0 76 56"><use href="#sprig"/></svg>西关早市<svg class="east" viewBox="0 0 76 56"><use href="#sprig"/></svg></h1>
+  <div id="glint"></div>
+  <button class="hot" id="chen" aria-label="找陈伯接单"></button>
+  <button class="hot" id="stall" aria-label="看看布拉肠档"></button>
+  <button class="hot" id="girl" aria-label="跟档主去接单"></button>
+  <button class="hot" id="tree" aria-label="轻碰木棉"></button>
+  <button class="hot" id="boat" aria-label="轻触河涌小艇"></button>
+  <a hidden id="menuCounter" href="口味试搭.html" class="key paper" title="布拉肠菜单 ⌘D"><svg viewBox="0 0 30 27" aria-hidden="true"><path d="M15 24q-6-4-13-3V3q7-1 13 3Q21 2 28 3v18q-7-1-13 3V6M6 9l5 1m-5 4 5 1m8-5 5-1m-5 6 5-1"/></svg>看图点菜</a>
+  <a hidden id="streetShop" href="星海小灶.html" class="key paper" title="星海小灶 ⌘K">
+   <svg class="awning" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 17v11h22V17M11 28v-8h5v8M20 20h3M6 4h20l4 8H2ZM2 12v1a3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0 3.5 3.5 0 0 0 7 0v-1M9 12l2-8m5 8V4m7 8-2-8"/></svg>星海小灶
+   <svg class="blossoms" viewBox="0 0 76 56" aria-hidden="true"><use href="#sprig"/></svg>
+  </a>
+  <button class="key jade" id="talk">找陈伯接单 <svg viewBox="0 0 12 16"><use href="#right"/></svg></button>
+ </div>
+ <button id="back" class="paper round" hidden aria-label="返回早市"><svg viewBox="0 0 36 36"><path d="M31 18H6m11-11L6 18l11 11" stroke="currentColor" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+ <button id="sound" class="paper round" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 36 36"><path fill="currentColor" d="M2 12h6l10-8q2-1 2 1v26q0 2-2 1L8 24H2Z"/><path class="wave" d="M25 11Q30 18 25 25M30 6Q39 18 30 30" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round"/><path class="mute" d="m25 14 8 8m0-8-8 8" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round"/></svg></button>
+ <section class="paper" id="dialog" hidden aria-live="polite">
+  <strong id="speaker"></strong><p id="speech"></p>
+  <div id="actions">
+   <a id="mix" class="minor" href="口味试搭.html">试搭口味</a>
+   <button id="accept" class="next jade">接单 <svg viewBox="0 0 12 16"><use href="#right"/></svg></button>
+   <a id="make" class="next jade" href="端框铺浆.html">端框铺浆 <svg viewBox="0 0 12 16"><use href="#right"/></svg></a>
+  </div>
+ </section>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),canvas=el('fx'),ctx=canvas.getContext('2d'),less=matchMedia('(prefers-reduced-motion:reduce)');
+let audio,quiet=false,scene='market',eventKey=0;
+function tone(list,drop=false){
+ if(quiet)return;
+ try{
+   if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
+   if(audio.state==='suspended')audio.resume();
+   list.forEach((freq,i)=>{
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+.005+i*(drop?.088:.11);
+    o.type='sine';o.frequency.setValueAtTime(freq,t);
+    if(drop)o.frequency.exponentialRampToValueAtTime(freq*1.8,t+.092);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(drop?.036:.052,t+.009);
+    g.gain.exponentialRampToValueAtTime(.0001,t+(drop?.26:.83));o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1);
+   })
+ }catch{}
+}
+function fx(kind){
+ const token=++eventKey;
+ const seed=performance.now();
+ const ps=Array.from({length:kind==='boat'?5:24},(_,i)=>({r:Math.random(),s:Math.random(),q:i*.28}));
+ function tick(time){
+   if(token!==eventKey)return;
+   const t=(time-seed)*.001;
+   ctx.clearRect(0,0,1620,1080);
+   for(const p of ps){
+     let u=t-p.r*.51;if(u<=0)continue;
+     if(less.matches)u=.45;
+     ctx.save();
+     if(kind==='tree' && u<2.2){
+       ctx.translate(1100+p.s*316-95*u+42*Math.cos(3*u+p.q),228+p.r*106+126*u+20*u*u);
+       ctx.rotate(p.q+2.6*u);
+       ctx.globalAlpha=Math.min(1,u*5,(2.2-u)*2.2);
+       ctx.fillStyle=p.s>.48?'#fa4731':'#ff9376';ctx.beginPath();ctx.ellipse(0,0,4+2*Math.sin(6*u+p.q),9,0,0,Math.PI*2);ctx.fill();
+       ctx.strokeStyle='#ffde9d';ctx.lineWidth=1.1;ctx.stroke();
+     }else if(kind==='boat'&&u<1.2){
+       ctx.lineWidth=2.3;ctx.strokeStyle='#fffee9';ctx.globalAlpha=.88*(1-u/1.2);
+       ctx.beginPath();ctx.ellipse(780+p.s*72,880+p.r*10,u*53+2,13*u+1,0,0,Math.PI*2);ctx.stroke();
+     }else if(kind==='order'&&u<.88){
+       ctx.translate(1040+Math.cos(p.q)*(.65+p.r)*u*182,440+Math.sin(p.q)*u*145-60*u);
+       ctx.globalAlpha=Math.sin(u/.88*Math.PI);ctx.fillStyle='#fff2a3';ctx.shadowColor='#ffab00';ctx.shadowBlur=11;
+       const r=7+p.s*8;ctx.beginPath();
+       for(let i=0;i<8;i++)ctx.lineTo(Math.cos(i*Math.PI/4)*r*(i%2?.26:.7),Math.sin(i*Math.PI/4)*r*(i%2?.27:1.12));
+       ctx.fill();
+     }
+     ctx.restore();
+   }
+   if(less.matches){setTimeout(()=>{if(token===eventKey)ctx.clearRect(0,0,1620,1080)},500)}
+   else if(t<2.8)requestAnimationFrame(tick)
+ }
+ requestAnimationFrame(tick)
+}
+el('girl').setAttribute('aria-label','跟'+window.chefName+'去接单');
+const frames={market:['西关早市','西关骑楼下的微缩早市'],guest:['茶桌遮挡',window.chefName+'站在茶桌后，陈伯笑着点单'],order:['布拉肠档','木档下摆着蒸笼和青花碗'],shop:['布拉肠档','木档下摆着蒸笼和青花碗']};
+const photo=name=>'03西关早市/渲染/'+(window.chefID==='ni'?'小昵':'')+name+'.webp';
+// 只随陈伯本人的点单页播放。切走时连尚未开口的延时一起取消。
+let chenTimer=0,chenSpoke=false;
+function endChen(){
+ clearTimeout(chenTimer);chenTimer=0;
+ if(chenSpoke){chenSpoke=false;window.zaoSound('-chen')}
+}
+function cueChen(){
+ if(quiet||document.hidden)return;
+ chenTimer=setTimeout(()=>{
+   chenTimer=0;
+   if(scene!=='guest'||location.hash!=='#guest'||quiet||document.hidden)return;
+   chenSpoke=window.zaoSound('chen');
+ },150);
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endChen()});
+window.addEventListener('pagehide',endChen);
+function openView(name){
+ const was=scene;scene=name;eventKey++;
+ if(was!==name){
+   if(was==='guest')endChen();
+   if(name==='guest')cueChen();
+ }
+ ctx.clearRect(0,0,1620,1080);
+ const market=name==='market',guest=name==='guest',shop=name==='shop';
+ const [img,alt]=frames[name];
+ el('stage').dataset.page=name;el('view').src=photo(img);el('view').alt=alt;
+ el('back').hidden=market;el('square').hidden=!market;el('dialog').hidden=market;
+ el('speaker').textContent=guest?'陈伯':shop?window.chefName:'堂食';
+ el('speech').textContent=guest?'早晨！来碟鲜虾肠，豉油照旧，落葱花。唔该晒！':shop?'一碟有三条，想试边几款？':'陈伯的鲜虾肠，豉油照旧，加葱花。';
+ el('accept').hidden=!guest;el('mix').hidden=guest;el('make').hidden=guest||shop;
+ el('mix').textContent=window.teaDesktop?'看图点菜':shop?'试搭口味':'换个搭配';
+ if(!market)el('dialog').setAttribute('aria-label',el('speaker').textContent+'　'+el('speech').textContent);
+ if(name==='order')fx('order');
+ if(!less.matches&&was!==name)el('stage').animate([{opacity:.66},{opacity:1}],{duration:215,easing:'ease-out'})
+}
+if(window.teaDesktop){
+ el('stage').classList.add('counterOpen');
+ el('menuCounter').hidden=el('streetShop').hidden=false;
+ el('streetShop').onclick=()=>{window.zaoSound('button')||tone([659.25,784])};
+}
+const go=page=>{location.hash=page};
+const route=()=>{const name=location.hash.slice(1);openView(Object.hasOwn(frames,name)?name:'market')};
+window.addEventListener('hashchange',route);route();
+for(const id of ['chen','talk','girl'])el(id).onclick=()=>{window.zaoSound('button')||tone([523.25,659.25,784]);go('guest')};
+el('stall').onclick=()=>{window.zaoSound('button')||tone([523,784]);go('shop')};
+el('tree').onclick=()=>{tone([784,987.77,1174.66,1568]);fx('tree')};
+el('boat').onclick=()=>{tone([350,524,392,524],true);fx('boat')};
+function setMarketQuiet(value){
+ quiet=!!value;
+ if(quiet)endChen();
+ el('sound').setAttribute('aria-pressed',String(!quiet));
+ if(quiet&&audio)audio.suspend();
+}
+el('sound').onclick=()=>{
+ setMarketQuiet(!quiet);
+ window.webkit?.messageHandlers?.marketSound?.postMessage(quiet);
+ if(!quiet)window.zaoSound('button')||tone([784,1046.5])
+};
+el('accept').onclick=()=>{window.zaoSound('start')||tone([659,784,1046]);go('order')};
+el('back').onclick=()=>{window.zaoSound('button')||tone([784,523]);go('market')};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(scene!=='market')go('market');else location.href='开篇.html#atlas'}});
+for(const img of ['茶桌遮挡','布拉肠档']){const i=new Image();i.src=photo(img)}
+</script>
+<script src="03西关早市/入场.js" onerror="document.getElementById('stage').classList.remove('rising')"></script>
+</body>
+</html>

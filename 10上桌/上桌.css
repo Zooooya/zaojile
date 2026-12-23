@@ -1,0 +1,100 @@
+#hospitality{
+  --pad:max(2.65vw,16px);
+  --lx:max(var(--pad),calc(var(--safe-l,env(safe-area-inset-left,0px)) + 8px));
+  --rx:max(var(--pad),calc(var(--safe-r,env(safe-area-inset-right,0px)) + 8px));
+  --by:max(5.6vh,calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 9px));
+  --gold:#d68b33;--rim:#fff2aa;
+  position:fixed;inset:0;isolation:isolate;overflow:hidden;z-index:900;
+  background:#713111;outline:0;font:clamp(18px,min(3.6vh,2.45vw),44px)/1.2 ink,"Kaiti SC",STKaiti,serif;
+  
+}
+#hospitality .salonArt{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hospitality button{position:absolute;margin:0;transition:filter .14s,scale .14s;touch-action:manipulation}
+#hospitality button:active{scale:.965}
+#hospitality button:focus-visible{outline:3px solid #fff4c9;outline-offset:4px}
+#hospitality .teaIcon,#hospitality .teaKey{
+ border:solid max(2px,.087em) var(--gold);color:#fff5d3;
+ box-shadow:inset 0 0 0 max(1px,.059em) var(--rim),inset 0 -.1em .21em #2b0a0033,0 .1em #70340fc4,0 .18em .37em #4f190c6e;
+ text-shadow:0 .08em .1em #4b260c98;border-radius:4em;
+ background:linear-gradient(#228779,#08544a);white-space:nowrap;
+}
+#hospitality .teaIcon,#hospitality .pale{
+ color:#864316;text-shadow:0 1px #fff;
+ background:linear-gradient(#fffdec,#ffe6b3 74%,#ffcc81)
+}
+#hospitality .teaIcon{height:clamp(42px,8.6vh,90px);aspect-ratio:1;top:max(3.6vh,env(safe-area-inset-top,0px));display:grid;place-items:center}
+#hospitality .teaIcon svg{width:81%;height:auto}
+#serveBack:disabled{visibility:hidden}
+#serveBack{left:var(--lx)}#serveSound{right:var(--rx)}
+#serveSound[aria-pressed="true"] path:last-child,#serveSound[aria-pressed="false"] path:first-child+g path:first-child{display:none}
+#hospitality .teaKey{bottom:var(--by);right:var(--rx);font-size:1.04em;letter-spacing:.026em;min-height:44px;padding:.46em 1.08em .45em;animation:teaIn .32s cubic-bezier(.15,.68,.31,1.24) backwards}
+#hospitality #serveAgain{left:var(--lx);right:auto}
+#hospitality #serveHome{padding-right:.56em}
+#hospitality #tasteRoll{border-radius:50%;background:transparent}
+#hospitality #verdict{
+ position:absolute;right:var(--rx);top:21%;width:clamp(162px,24.6vw,420px);max-width:31.5vw;
+ color:#793909;transform:rotate(1.2deg);transform-origin:top center;
+ padding:.72em .86em .57em;
+ background:radial-gradient(ellipse at top,#fffeed,#fff3d6 58%,#ffdfab);
+ border:.09em solid #ba6a24;border-radius:.32em;
+ box-shadow:0 .25em .74em #6128036b, inset 0 0 .8em #ec9b4b37;
+ animation:teaIn .29s cubic-bezier(.23,.74,.36,1.18) backwards;
+}
+#verdict:before{content:"";position:absolute;inset:.16em;border:1px solid #d59041;border-radius:.22em;pointer-events:none}
+#verdict h2{margin:0;display:flex;align-items:center;gap:.44em;font:inherit;font-size:1.16em;color:#0b5a4b;letter-spacing:.09em}
+#verdict h2:after{content:'';height:1px;flex:1;background:linear-gradient(90deg,#c38131,transparent)}
+#verdict .redStamp{font-size:.45em;color:#b93b21;border:.12em solid;letter-spacing:0;line-height:1.08;padding:.09em .13em;rotate:-6deg;border-radius:.2em}
+#verdict p{font-size:1em;margin:.33em 0;line-height:1.36;text-align:justify;line-break:strict}
+#teaScore,#teaStars{display:flex;align-items:center;justify-content:center;gap:.12em}
+#teaScore{color:#923b16;border-top:1px dashed #c88f54;margin-top:.44em;padding-top:.44em;gap:.44em;font-size:.85em}
+#teaStars svg{width:1.19em;animation:teaIn .28s cubic-bezier(.12,.6,.42,1.52) .08s backwards}
+#teaStars svg:nth-child(2){animation-delay:.2s}#teaStars svg:last-child{animation-delay:.32s}
+@media(hover:hover){#hospitality button:hover{filter:brightness(1.09)}}
+@media(max-aspect-ratio:3/2){
+ #hospitality{--pad:2vw;--by:max(3.75vh,calc(var(--safe-b,env(safe-area-inset-bottom,0px)) + 8px))}
+ #hospitality #verdict{width:26vw;right:1.8vw;top:18%;font-size:.87em}
+ #hospitality .teaKey{padding-inline:.84em;font-size:.94em}
+}
+@media(max-aspect-ratio:1/1){
+ #hospitality{--pad:4vw}
+ #hospitality #verdict{width:67vw;max-width:67vw;top:3%;right:16vw;padding:.52em .84em}
+ #hospitality #verdict p{margin:.12em 0}
+ #hospitality .teaIcon{height:10vw}
+ #hospitality .teaKey{font-size:1.1em}
+}
+@keyframes teaIn{from{translate:0 .33em;scale:.97}}
+
+@media(prefers-reduced-motion:reduce){#hospitality,#hospitality *{animation:none!important;transition:none!important}}
+
+#hospitality::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--halo,0);background:radial-gradient(ellipse at 46% 67%,#ffecba21,#fff1ce 70%,#fff5e0)}
+@media(max-height:360px) and (orientation:landscape){
+  #hospitality #verdict{font-size:16px;max-width:26vw;padding:.55em .72em;top:23%}
+  #hospitality .teaKey{padding-inline:.8em}
+}
+
+/* 同一张茶座小票展开五步成绩。中央留给成品和人物。 */
+#hospitality.graded #verdict{
+ top:14%;right:var(--rx);width:min(26vw,43vh);max-width:unset;
+ font-size:min(1.91vw,2.97vh);padding:.82em 1em .75em;
+ background:repeating-linear-gradient(172deg,transparent 0 2px,#ae6e2107 3px,transparent 4px 6px),linear-gradient(117deg,#fffcf0,#fff3d3 54%,#ffe1ae);
+}
+#hospitality.graded #teaReply{line-height:1.31;min-height:2.62em;font-size:.94em;text-wrap:balance;text-align:left}
+#hospitality.graded #recordNote{position:relative;font:inherit;font-size:.76em;display:block;width:100%;text-align:center;color:#994219;padding:.24em .06em}
+#hospitality.graded #recordNote:after{content:' 〉';font-weight:bold}
+#hospitality.graded #serveHome{right:auto;left:var(--lx);padding:.45em 1.02em}
+#hospitality.graded #serveAgain{left:calc(var(--lx) + 5.8em)}
+#hospitality.graded #serveNext{right:var(--rx);padding-right:.42em}
+#hospitality.graded .teaKey{font-size:min(2.25vw,3.5vh)}
+#wholeScore .grade,#wholeScore .sum{display:flex;justify-content:space-between;align-items:center;line-height:1.48}
+#wholeScore .grade{font-size:.85em;color:#73401c}
+#wholeScore .grade span:last-child{display:flex;gap:.22em}
+#wholeScore .grade svg{width:1.24em;animation:teaIn .25s ease-out backwards}
+#wholeScore small{font-size:.76em;color:#996841}
+#wholeScore .grade:first-child,#wholeScore .sum{border-top:1px dashed #c88644;padding-top:.28em;margin-top:.22em}
+#wholeScore .sum{color:#0b6355;padding-top:.1em}
+#wholeScore .sum b{font:inherit;font-size:1.37em;color:#ad391c}
+#wholeScore .sum small{font-size:.64em}
+@media(max-aspect-ratio:1/1){
+ #hospitality.graded #verdict{top:12%;width:30vw;font-size:2.24vw;right:1vw}
+ #hospitality.graded .teaKey{font-size:3vw}
+}

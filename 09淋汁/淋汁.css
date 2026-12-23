@@ -1,0 +1,38 @@
+#toSoy{grid-column:3}
+#toSoy:disabled{opacity:0}
+#stage.plated #scrapeRetry{grid-column:1;background:linear-gradient(#fffce0,#ffdfa4);color:#78350c;text-shadow:none}
+#stage.seasoning #scrapeZone{cursor:crosshair}
+#stage.seasoning #scrapeZone.dragging{cursor:none}
+#stage.seasoning #scrapeZone.finished{cursor:default}
+#stage #soyStep:enabled{cursor:pointer}
+#sauceHud{position:absolute;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  width:528px;left:228px;top:236px;padding:15px 22px;border-radius:17px;gap:10px 13px;
+  background:linear-gradient(110deg,#fff9dd,#ffefc8 74%,#ffdfa5);border:3px solid #bb712b;outline:2px solid #eab768;outline-offset:-8px;
+  color:#80401d;box-shadow:0 7px 12px #4b1a0770;transform:rotate(-2deg);pointer-events:none}
+#sauceOrder{font-weight:400;line-height:1.12;font-size:35px;color:#0d5648}
+#sauceLevel{font-size:28px;white-space:nowrap;color:#a33817}
+#sauceScale{order:2;width:94%;height:20px;border-radius:13px;position:relative;overflow:hidden;
+  background:#b1703e47;border:2px solid #ba8344;box-shadow:inset 0 2px 4px #7f440e52}
+#sauceScale i{position:absolute;top:0;bottom:0;left:44%;width:31%;background:linear-gradient(#66be89,#18805c);border-inline:2px solid #fff9bd}
+#sauceScale b{display:block;position:absolute;top:0;bottom:0;width:12px;background:#fff8d7;box-shadow:0 0 0 3px #793512,0 1px 6px #64270c;border-radius:4px}
+#stage.seasoning #avatar{top:202px;left:55px}
+#stage.seasoning #scrapeHint{font-size:32px}
+
+#stage.seasoning #scrapeNext:disabled{filter:saturate(.5);cursor:default}
+#stage.seasoning #scrapeNext:enabled{box-shadow:0 0 0 2px #ffda82,inset 0 0 0 2px #ffd17a,0 0 25px #ffb61f}
+/* 让出壶嘴经过的上方空间。小笺和表情靠在一起，低于步骤栏。 */
+html[data-counter] #stage.seasoning #avatar{left:112px;top:153px}
+html[data-counter] #stage.seasoning #sauceHud{top:335px;left:18px;width:358px;gap:6px;flex-direction:column;padding:13px 10px}
+html[data-counter] #stage.seasoning #sauceOrder{font-size:32px}
+html[data-counter=tall] #stage.seasoning #avatar{left:188px}
+html[data-counter=tall] #stage.seasoning #sauceHud{left:136px;width:280px}
+html[data-counter=tall] #stage.seasoning #sauceOrder{font-size:28px}
+html[data-phone=landscape] #stage.seasoning #sauceHud{
+  left:max(-150px,var(--phoneRail));width:369px;top:344px
+}
+html[data-phone=landscape] #stage.seasoning #avatar{left:calc(max(-150px,var(--phoneRail)) + 94px);top:159px}
+html[data-phone=landscape] #stage.seasoning #sauceOrder{font-size:37px}
+html[data-phone=landscape] #stage.seasoning #sauceLevel{font-size:35px}
+html[data-counter] #stage.seasoning #sauceHud.separate{
+  left:962px;top:204px;width:401px;flex-direction:column;gap:6px;padding:12px
+}

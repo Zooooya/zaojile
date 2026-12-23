@@ -1,0 +1,134 @@
+/* 以封面 3:2 画幅为基准，1em 对应画幅宽度的百分之一。 */
+#chefSwitch, #chefBook {
+  font: min(1vw, 1.5vh)/1 ink, "Kaiti SC", STKaiti, KaiTi, serif;
+  font-size: min(1vw, 1.5svh);
+  color: #125749;
+  --gilt: linear-gradient(175deg,#b4631c,#ffe69d 25%,#c88129 49%,#ffdf83 80%,#9e4713);
+  --paper: linear-gradient(175deg,#ffffee,#fff0cc 62%,#f8cb86);
+}
+#chefSwitch, #chefDismiss {
+  border: .14em solid transparent;
+  border-radius: 8em;
+  background: var(--paper) padding-box, var(--gilt) border-box;
+  box-shadow: 0 0 0 .065em #a55622, 0 .18em .12em #a85324, 0 .36em .55em #552d154d,
+              inset 0 0 0 .1em #fffced, inset 0 0 0 .15em #e8ae65;
+  transition: filter .16s, transform .16s;
+}
+#chefSwitch {
+  right: 8.75%; top: 4.04%; width: 15.6%; height: 6.08%;
+  display:flex; gap:.62em; align-items:center; justify-content:flex-end;
+  padding-right: .85em;
+}
+#chefFace {
+  position:absolute; width:36%; height:auto; aspect-ratio:1; left:-4%; top:-24%;
+  filter: drop-shadow(0 .13em .09em #63311765);
+  transform-origin:50% 85%; pointer-events:none;
+}
+#chefName {
+  font-size:1.98em;
+  white-space:nowrap;
+  text-shadow:0 .05em #fffdf1;
+}
+#chefSwitch svg { width:1.55em; color:#935119; }
+#chefSwitch:active, #chefDismiss:active { transform:translateY(.11em); }
+#chefBook {
+  position:fixed; inset:0; margin:auto; padding:0;
+  width:55em; height:46.5em; max-width:none; max-height:none;
+  border:0; background:none; overflow:visible;
+}
+#chefBook::backdrop {
+  background:radial-gradient(ellipse, #15433466, #0a383ac4);
+  -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
+}
+#chefBook[open] { animation:chefOpen .235s cubic-bezier(.19,.87,.3,1.11) both; }
+#chefBook button {font:inherit; color:inherit}
+.chefSheet {
+  position:absolute; inset:0;
+  border:.3em solid transparent; border-radius:2.9em;
+  background:linear-gradient(#fffcdf,#ffe6af) padding-box, var(--gilt) border-box;
+  box-shadow: 0 0 0 .09em #8a451e, 0 .3em 0 #b76822, 0 1em 2.2em #092a2694,
+              inset 0 0 0 .12em #fffcec, inset 0 0 1.15em #cd702180;
+}
+/* 沿用封面云海和木棉。取原画下部，裁去右上方音效图案。 */
+.chefSheet::before {
+  content:""; position:absolute; inset:.48em;
+  border:.09em solid #d19848; border-radius:2.2em;
+  box-shadow:inset 0 0 0 .13em #fffbdd, inset 0 0 1.4em #ca732248;
+  background:
+    linear-gradient(#fff5d6, #fff5d6eb 11%, #fff4d683 34%, #fffae425 75%, #ffeab724),
+    url("02立体地图/云海.webp") 50% 100% / 100% 117% no-repeat;
+}
+#chefHeading {
+  position:absolute; top:4.7%; left:0; width:100%; margin:0;
+  display:flex; align-items:center; justify-content:center; gap:.46em;
+  font:inherit; font-size:3.14em; line-height:1.2; letter-spacing:.095em;
+  text-shadow:0 .04em #fff;
+}
+#chefHeading svg { width:2.4em; color:#cf8527; }
+#chefHeading svg:last-child { transform:scaleX(-1); }
+#chefBook #chefDismiss { right:-.87em; top:-.87em; width:4em; height:4em; color:#8e4417; }
+#chefDismiss svg {display:block; width:85%; margin:auto}
+.chefPair {
+  position:absolute; inset:16.5% 8% 6.4%;
+  display:grid; grid-template-columns:1fr 1fr; gap:1em;
+}
+.chefPair button {
+  position:relative; width:100%; height:100%; border-radius:48% 48% 2em 2em;
+  isolation:isolate;
+}
+.chefPair button::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:radial-gradient(ellipse closest-side at 50% 49%, #fff2b3, #fffacb90 78%, transparent);
+  opacity:.36; transition:opacity .2s;
+}
+.chefPair button::after {
+  content:""; position:absolute; bottom:17.6%; left:21%; width:58%; height:4.2%; z-index:-1;
+  background:radial-gradient(ellipse closest-side,#7d562d77,#ba8b4f1c 74%,transparent);
+}
+/* 一张透明双人原画按中线分出两位正面立绘。锚点对齐鞋底而不是发髻。 */
+.chefPair img {
+  --anchor:27%;
+  position:absolute; left:50%; bottom:19.5%; height:78.7%; width:auto;
+  translate:calc(0% - var(--anchor)) 0; clip-path:inset(0 50% 0 0);
+  pointer-events:none; filter:drop-shadow(0 .28em .24em #79391148);
+  transform-origin:var(--anchor) 100%; transition:transform .24s ease;
+}
+#chooseNi img { --anchor:74.2%; clip-path:inset(0 0 0 50%); height:81.4% }
+.chefPair span {
+  position:absolute; bottom:0; left:19%; width:62%; height:13.4%;
+  display:grid; place-items:center; padding-left:.14em;
+  font-size:2.23em; letter-spacing:.14em; color:#693c1e;
+  border-radius:1em; border:.08em solid transparent;
+  background:var(--paper) padding-box, var(--gilt) border-box;
+  text-shadow:0 .04em white;
+  box-shadow:0 0 0 .035em #a76420, 0 .1em .14em #6c431e66, inset 0 0 0 .045em #fff5ca;
+  transition:transform .16s;
+}
+.chefPair button[aria-pressed=true]::before { opacity:1 }
+.chefPair button[aria-pressed=true] span {
+  color:#fff6cb; text-shadow:0 .06em .04em #06473e;
+  background:linear-gradient(#228672,#064f47) padding-box, var(--gilt) border-box;
+  box-shadow:0 0 0 .035em #a76420, 0 .11em .16em #6c431e66, inset 0 0 0 .04em #fff5caa1;
+}
+.chefPair button[aria-pressed=true] span::after {
+  content:""; position:absolute; right:.43em; top:33%;
+  width:.42em; height:.23em; border-left:.11em solid #ffe697; border-bottom:.11em solid #ffe697;
+  transform:rotate(-45deg); border-radius:.04em;
+}
+.chefPair button:focus-visible { outline:none; box-shadow:none; }
+.chefPair button:focus-visible span { outline:.075em solid #a04118; outline-offset:.12em; }
+@media(hover:hover) and (pointer:fine) {
+  #chefSwitch:hover, #chefDismiss:hover { filter:brightness(1.06) drop-shadow(0 0 .54em #ffce61); }
+  .chefPair button:hover img, .chefPair button:focus-visible img {transform:translateY(-1.9%) scale(1.018);}
+  .chefPair button:hover span {transform:translateY(-4%);}
+  .chefPair button:hover::before { opacity:1; }
+}
+.chefPair button:active img {transform:scale(.97);}
+@keyframes chefOpen { from{opacity:0; transform:translateY(3%) scale(.945)} to{opacity:1; transform:none} }
+@media(prefers-reduced-motion:reduce) {
+  #chefBook[open] { animation:none; }
+  .chefPair button img, .chefPair button span { transition:none; }
+}
+/* 两位小厨娘的名字来自广州的广绣与广彩。 */
+.chefPair{inset:15% 8% 10.5%}
+.chefPair small{position:absolute;left:0;right:0;bottom:-10%;font:inherit;font-size:1.54em;line-height:1.35;color:#7f370e;letter-spacing:.065em;white-space:nowrap;text-shadow:0 0 .22em white,0 0 .55em #fff1c3}

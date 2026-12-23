@@ -1,0 +1,8 @@
+.served-dish{position:absolute;translate:-50% -75%;z-index:6;pointer-events:none;transform-origin:50% 75%;animation:set-down .24s ease-out both}
+.served-dish canvas{display:block;width:100%;height:auto}
+@keyframes set-down{from{transform:translateY(-18%)}72%{transform:translateY(0)}85%{transform:translateY(-2%)}to{transform:translateY(0)}}
+/* 蒸汽从器皿内侧冒出。后排桌随透视缩小。 */
+.served-dish::before,.served-dish::after{content:'';position:absolute;bottom:53%;left:31%;width:19%;height:43%;background:radial-gradient(ellipse,#fff6ddbf,transparent 71%);border-radius:50%;opacity:0;animation:tea-steam 1.45s ease-out infinite}
+.served-dish::after{left:51%;animation-delay:-.64s}
+.served-dish[data-type=roll]::before,.served-dish[data-type=roll]::after{bottom:36%;height:35%}
+@keyframes tea-steam{0%{transform:translateY(18%) scale(.58);opacity:0}30%{transform:translate(10%,-10%) rotate(9deg);opacity:.78}100%{transform:translate(-16%,-70%) scale(1.32);opacity:0}}

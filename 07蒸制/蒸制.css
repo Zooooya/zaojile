@@ -1,0 +1,20 @@
+#toSteam{grid-column:3}
+#steamScene{position:absolute;inset:0;overflow:hidden}
+#steamZone{pointer-events:auto;touch-action:none;cursor:grab;outline:none}
+#steamZone.dragging{cursor:grabbing}
+#steamZone:focus-visible{box-shadow:inset 0 0 0 4px #ffe6a077}
+#steamTray,#steamArt{overflow:hidden}
+#steamScene footer{left:146px;right:146px;grid-template-columns:238px 1fr 238px;gap:17px}
+#steamOrders{grid-column:1}
+#steamAction,#steamRetry{grid-column:3}
+#stage.steaming>#kitchen,#stage.steaming>#paint,#stage.steaming>#zone,#stage.steaming>footer,#stage.steaming>#ticket{display:none}
+#stage.steaming #avatar{left:121px;top:204px;width:181px;height:192px}
+#steamHint{grid-column:2;font-size:34px;white-space:nowrap;line-height:1.1;min-width:490px;max-width:674px;text-align:center;pointer-events:none;position:relative;padding:15px 27px 17px;letter-spacing:1px;border-radius:42px;border:4px solid #df9934;background:linear-gradient(#278d7e,#126b5b 47%,#09453c);color:#fff6da;box-shadow:inset 0 0 0 2px #ffda8b,0 4px #884418,0 9px 14px #4f1c0c61;font-weight:400;text-shadow:0 2px 2px #123929}
+#steamHint:before,#steamHint:after{position:absolute;content:'◆';font-size:24px;color:#ffdc76;top:50%;transform:translateY(-50%);text-shadow:0 1px #68340f}
+#steamHint:before{left:12px}#steamHint:after{right:12px}
+#stage.steaming #steamStep{cursor:pointer}
+#steamAction.hotTime{background:linear-gradient(#fff4ac,#ffc960);box-shadow:0 0 28px #ffd95f, inset 0 0 0 2px #fff2bb,0 3px 0 #8c5523;color:#983311}
+#steamScene footer .action{width:221px}
+#stage.steaming #guide{line-height:1.45}
+#stage.steaming nav{left:307px; width:921px}
+#steamZone.tapping{cursor:pointer}

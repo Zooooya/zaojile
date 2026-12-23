@@ -1,0 +1,194 @@
+html[data-counter] { -webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none }
+.safeInsets{position:fixed;pointer-events:none;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.counterTitle{display:none}
+.counterLight{position:fixed;inset:0;overflow:hidden;pointer-events:none;background:#57270c}
+.counterLight:before{content:'';position:absolute;inset:-30px;filter:blur(20px);background:linear-gradient(#3622144d,#7b42171f 45%,#43221140),url("08刮粉/案板.webp") center/cover}
+.counterLight:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,#31140a85 108%)}
+#stage{touch-action:none; -webkit-touch-callout:none}
+#stage button,#stage a{touch-action:manipulation}
+#stage :is(#sheet,#curtain) {touch-action:pan-y}
+#stage :is(#pad,#zone,#scrapeZone,#steamZone){touch-action:none}
+#stage :is(#sheet,#curtain) section{overscroll-behavior:contain}
+html[data-counter=wide] #stage {box-shadow:0 0 34px #32150b73}
+/* When wide enough, the two end controls use the space outside the artwork. */
+html[data-counter=short] :is(#stage,#steamScene,#scrapeScene){overflow:visible}
+html[data-counter=short] #stage :is(footer,#result) {
+  left:calc(47px - var(--rail));right:calc(47px - var(--rail));width:auto;
+  grid-template-columns:303px 1fr 303px;gap:22px;bottom:8px;height:var(--tap)
+}
+html[data-counter=short] #stage :is(footer,#result) .action{
+  min-height:calc(var(--tap)*.90);font-size:var(--text);line-height:1.06;width:300px;padding:8px;border-radius:80px;white-space:nowrap
+}
+html[data-counter=short] #stage footer strong {
+  font-size:var(--hint);min-width:0;max-width:100%;padding:15px 37px;line-height:1.08;
+  white-space:normal;text-wrap:balance
+}
+html[data-counter=short] #stage .hot:before,
+html[data-counter=short] #stage .action:before{
+  content:'';position:absolute;left:50%;top:50%;min-width:var(--tap);min-height:var(--tap);
+  transform:translate(-50%,-50%);height:100%;width:100%;border-radius:25px
+}
+html[data-counter=short] #stage #artPrompt{transform:scale(1.18);transform-origin:50% 76%}
+html[data-counter=short] #stage #artPrompt #tip{font-size:34px}
+html[data-counter=short] #stage button#ticket{transform:translateX(-50%) scale(1.22) rotate(-1.4deg)}
+/* Portrait devices have a separate top bar and thumb controls. Keep the
+   backing canvases and touch surfaces in the exact same coordinate system. */
+html[data-counter=tall] .counterLight:before{
+  background:linear-gradient(#172b1ac4,#76411d00 47%,#4a210e8c),url("08刮粉/案板.webp") center/cover;filter:blur(16px)
+}
+html[data-counter=tall] :is(#stage,#steamScene,#scrapeScene){overflow:visible}
+html[data-counter=tall] #stage :is(img.full,canvas.full){clip-path:inset(0 0 10% 0)}
+html[data-counter=tall] #stage #pour{clip-path:polygon(0 0,79% 0,79% 22%,100% 22%,100% 89.9%,0 89.9%)}
+html[data-counter=tall] #stage #header{clip-path:inset(0 0 83.8% 0)}
+html[data-counter=tall] .counterTitle{
+  display:grid;position:absolute;left:50%;top:0;transform:translate(-50%,-100%) scale(var(--unit));
+  transform-origin:50% 100%;width:var(--screenW);height:var(--headH);align-content:center;justify-items:center;gap:3px;
+  background:linear-gradient(90deg,transparent,#1c281938 50%,transparent);color:#fff2c7;text-shadow:0 2px 4px #452108;pointer-events:none
+}
+.counterTitle b{font:normal clamp(25px,5.8vw,38px)/1.1 ink,"Kaiti SC",serif;letter-spacing:.11em}
+.counterTitle span{font:normal clamp(13px,3vw,19px)/1.3 ink,"Kaiti SC",serif;color:#ffdf9e;letter-spacing:.12em}
+html[data-counter=tall] #stage:before{content:'';position:absolute;left:0;top:0;right:0;height:921px;box-shadow:0 8px 37px #381708a8,0 -6px 21px #35180752;pointer-events:none}
+html[data-counter=tall] #stage .hot{
+  top:calc(-.5 * var(--unit) * var(--headH));transform:translate(-50%,-50%) scale(var(--unit));width:48px;height:48px;z-index:1;
+  background:url("05铺浆/灶台.webp") -12.5px -14.5px / 832px 555px no-repeat;border-radius:50%;box-shadow:0 2px 6px #44160354
+}
+html[data-counter=tall] #stage #back{left:calc(138px + 40px * var(--unit))}
+html[data-counter=tall] #stage #sound{left:calc(1398px - 40px * var(--unit));right:auto;background-position:-772px -14px}
+html[data-counter=tall] #stage #sound:after{top:23px;left:7px;width:33px;height:3px}
+html[data-counter=tall] #stage :is(footer,#result){
+  position:absolute;left:50%;top:calc(922px + var(--under) * var(--unit));bottom:auto;right:auto;
+  transform:translateX(-50%) scale(var(--unit));transform-origin:50% 0;
+  width:min(calc(var(--screenW) - 30px),568px);height:auto;column-gap:14px;row-gap:16px;z-index:2;
+  grid-template-columns:1fr 1fr;grid-template-rows:auto auto
+}
+html[data-counter=tall] #stage footer strong{
+  grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:center;
+  width:100%;min-width:0;min-height:49px;max-width:none;padding:7px 20px;font-size:clamp(17px,4.85vw,24px);
+  letter-spacing:.02em;border-width:2px;border-radius:32px;white-space:normal;line-height:1.15;text-wrap:balance
+}
+html[data-counter=tall] #stage #tip:before,
+html[data-counter=tall] #stage #tip:after{width:12px;height:12px;left:-6px;border-width:1px}
+html[data-counter=tall] #stage #tip:after{left:auto;right:-6px}
+html[data-counter=tall] #stage #scrapeHint:before,
+html[data-counter=tall] #stage #scrapeHint:after,
+html[data-counter=tall] #stage #steamHint:before,
+html[data-counter=tall] #stage #steamHint:after{font-size:12px}
+html[data-counter=tall] #stage :is(footer,#result) .action{width:100%;min-height:47px;border-width:2px;font-size:clamp(18px,4.3vw,23px);grid-row:2;padding:6px 10px}
+html[data-counter=tall] #stage footer :is(#order,#plain,#toSteam,#home,#steamAction,#toScrape,#scrapeNext,#scrapeRetry){grid-column:2}
+html[data-counter=tall] #stage footer :is(#undo,#retry,#steamOrders,#steamRetry,#scrapeOrders){grid-column:1}
+html[data-counter=tall] #stage #artPrompt{
+  display:grid!important;place-items:center;clip-path:none;left:50%;top:calc(922px + var(--under) * var(--unit));width:min(calc(var(--screenW) - 30px),568px);height:50px;
+  transform:translateX(-50%) scale(var(--unit));transform-origin:50% 0;overflow:visible
+}
+html[data-counter=tall] #stage #artPrompt img{display:none}
+html[data-counter=tall] #stage #artPrompt #tip{position:static;width:100%;height:100%;padding:3px 12px;background:linear-gradient(#258776,#064d43);color:#fff6da;font-size:clamp(17px,4.85vw,24px);border:2px solid #edaf46;border-radius:35px;box-shadow:inset 0 0 0 1px #ffdf80,0 3px #7d4122}
+html[data-counter=tall] #stage #result{margin-top:calc(66px * var(--unit))}
+html[data-counter=tall] #stage button#ticket{transform:translateX(-50%) scale(1.28) rotate(-1.4deg)}
+html[data-counter=tall] #stage.steaming:not(.scraping) #avatar{left:174px}
+/* Dialog controls keep their own font size and independent scrolling. */
+html:is([data-counter=tall],[data-counter=short]) #stage :is(#sheet,#curtain){
+  position:absolute;display:grid;place-items:center;left:50%;top:calc(50% + var(--offsetY));right:auto;bottom:auto;
+  transform:translate(-50%,-50%) scale(var(--unit));transform-origin:center;z-index:8;
+  width:var(--screenW);height:var(--screenH);padding:10px
+}
+html:is([data-counter=tall],[data-counter=short]) #stage :is(#sheet,#curtain) section{
+  border-width:2px;border-radius:22px;width:min(100%,630px);max-height:calc(var(--screenH) - 26px);
+  overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:17px 18px;text-align:center
+}
+html:is([data-counter=tall],[data-counter=short]) #stage section #close{width:42px;height:42px;right:4px;top:5px;line-height:42px;font-size:25px}
+html:is([data-counter=tall],[data-counter=short]) #stage section h1{font-size:24px;letter-spacing:.04em}
+html:is([data-counter=tall],[data-counter=short]) #stage section :is(p,#guide,li,#stats){font-size:16px;line-height:1.36;margin:7px auto}
+html:is([data-counter=tall],[data-counter=short]) #stage section li{padding:4px;gap:9px;text-align:left}
+html:is([data-counter=tall],[data-counter=short]) #stage section :is(ol,#stats){padding:4px 0}
+html:is([data-counter=tall],[data-counter=short]) #stage section :is(#actions,.choices){display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:10px}
+html:is([data-counter=tall],[data-counter=short]) #stage section .action{font-size:17px;min-height:43px;line-height:1.1;padding:4px 8px;border-width:2px;border-radius:23px}
+@media(orientation:landscape){
+ html[data-counter=short] #stage section :is(#actions,.choices){grid-template-columns:repeat(4,1fr)}
+}
+/* The visible work surface is contained within the safe touch area.
+   Coordinates still refer to the uncut stage, so artwork and input agree. */
+html[data-counter] body {position:fixed;inset:0;overflow:clip}
+html[data-counter=tall] #stage :is(#zone,#steamZone,#scrapeZone,#pad){left:138px;right:auto;width:1260px}
+html[data-counter=tall] #stage #pour{clip-path:polygon(0 0,79% 0,79% 22%,100% 22%,100% 88.2%,0 88.2%)}
+html[data-counter=tall] #stage :is(#artPrompt,#result,footer) {pointer-events:none}
+html[data-counter=tall] #stage :is(#result,footer) .action{pointer-events:auto}
+html[data-counter=short] #stage .hot {width:var(--tap);height:var(--tap);margin:calc((86px - var(--tap))/2)}
+html[data-counter=short] #stage #sound:after{left:calc(50% - 29px);top:calc(50% - 3px)}
+html[data-counter=short] #stage :is(footer,#result) .action{min-height:var(--tap);line-height:1.05}
+html[data-counter=tall] #stage button#ticket:after{
+  content:'';position:absolute;inset:-19px 0;width:auto;height:auto;box-shadow:none;background:transparent
+}
+html[data-counter=tall] #stage button#ticket{min-height:112px}
+@media(min-aspect-ratio:149/100) and (max-aspect-ratio:151/100){
+ html[data-counter=wide] .counterLight{display:none}
+}
+/* 手机摄像机用 1024 高度锁住工作面。两边续画，按钮单独锚在设备安全区。 */
+html[data-phone=landscape] .safeInsets{padding:var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l)}
+html[data-phone=landscape] .counterLight{background:#b66530 url("横屏长案.webp") center center / cover no-repeat}
+html[data-phone=landscape] .counterLight:before,html[data-phone=landscape] .counterLight:after{display:none}
+html[data-phone=landscape] #stage{background:none;box-shadow:none;overflow:visible}
+html[data-phone=landscape] #stage :is(#kitchen,#header,#pour,#stove,#scrapeScene>img){
+  --edge:linear-gradient(90deg,transparent,#000 2% 97%,transparent);
+  --crown:linear-gradient(90deg,transparent 7%,#000 14% 86%,transparent 93%);
+  mask-image:var(--crown),var(--edge);mask-position:top,bottom;mask-size:100% 16%,100% 84.2%;mask-repeat:no-repeat;
+  -webkit-mask-image:var(--crown),var(--edge);-webkit-mask-position:top,bottom;-webkit-mask-size:100% 16%,100% 84.2%;-webkit-mask-repeat:no-repeat
+}
+html[data-phone=landscape] #stage .hot{
+  width:44px;height:44px;top:var(--phoneTop);margin:0;transform:scale(var(--unit));border-radius:50%;
+  box-shadow:0 2px 5px #5a24075d;background:url("05铺浆/灶台.webp") -11.5px -13.3px / 763px 509px no-repeat
+}
+html[data-phone=landscape] #stage .hot:before{display:none}
+html[data-phone=landscape] #stage #back{left:var(--leftHand);transform-origin:top left}
+html[data-phone=landscape] #stage #sound{right:var(--rightHand);transform-origin:top right;background-position:-708px -13px}
+html[data-phone=landscape] #stage #sound:after{top:21px;left:6px;width:32px;height:3px}
+html[data-phone=landscape] #stage :is(footer,#result){
+  left:var(--phoneRail);right:var(--phoneRail);bottom:var(--homeGap);
+  grid-template-columns: min(23%,315px) 1fr min(23%,315px);
+}
+html[data-phone=landscape] #stage :is(footer,#result) .action{width:min(100%,306px);font-size:var(--text);position:relative}
+html[data-phone=landscape] #stage #result .action{width:21%}
+html[data-phone=landscape] #stage #artPrompt{top:auto;bottom:var(--homeGap)}
+html[data-phone=landscape] #stage #scrapeHint{font-size:var(--hint)}
+html[data-phone=landscape] #stage :is(#sheet,#curtain){width:100vw;height:100vh;top:50%;padding:calc(var(--safe-t) + 6px) calc(var(--safe-r) + 6px) calc(var(--safe-b) + 6px) calc(var(--safe-l) + 6px)}
+html[data-phone=landscape] #stage :is(#sheet,#curtain) section{max-height:100%}
+html[data-phone=landscape] #stage .wings{position:absolute;inset:0;pointer-events:none}
+html[data-phone=landscape] #stage.steaming>.wings{display:none}
+html[data-phone=landscape] #stage .wings:before,
+html[data-phone=landscape] #stage .wings:after{content:'';position:absolute;background-image:url("菜篮与酱瓮.webp");background-repeat:no-repeat;filter:drop-shadow(2px 11px 9px #481a0899)}
+html[data-phone=landscape] #stage .wings:before{width:410px;height:452px;background-size:690px 460px;left:-284px;top:459px}
+html[data-phone=landscape] #stage .wings:after{width:270px;height:485px;background-size:730px 487px;background-position:right top;right:-167px;top:116px}
+html[data-phone=landscape] #stage .wings i{
+  position:absolute;left:-56px;top:452px;width:135px;height:207px;
+  background:url("05铺浆/灶台.webp") -157px -452px / 1536px 1024px no-repeat;
+  transform:scaleX(-1);
+  clip-path:path("M0 6 C50 9 122 20 124 58 Q119 132 43 195 L0 204 Z");
+  mask-image:linear-gradient(90deg,transparent,#000 43%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 43%)
+}
+html[data-phone=landscape] #stage button#ticket{min-height:calc(var(--tap) / 1.2)}
+/* 小横屏的长单只滚动菜名，底部四个动作保留在可触区域内。 */
+@media (max-height:420px){
+ html[data-phone=landscape] #stage #sheet section{display:flex;flex-direction:column;gap:6px;padding:12px 19px 17px}
+ html[data-phone=landscape] #stage #sheet section h1{margin:0;font-size:22px;line-height:1.22}
+ html[data-phone=landscape] #stage #sheet section #note{padding:5px 2px;min-height:32px;width:100%;margin:0;line-height:1.23;overflow:auto}
+ html[data-phone=landscape] #stage #sheet section :is(#stats,#instruction,#actions){flex-shrink:0;line-height:1.26;width:100%;padding:0;margin:0}
+ html[data-phone=landscape] #stage #sheet section #actions{margin-top:2px}
+}
+@media(max-height:450px){
+ html[data-phone=landscape] #stage #curtain section{
+   display:flex;flex-direction:column;gap:5px;padding:12px 18px 16px
+ }
+ html[data-phone=landscape] #stage #curtain section :is(h1,#guide,#detail,.choices){
+   flex-shrink:0;margin:0;line-height:1.24
+ }
+ html[data-phone=landscape] #stage #curtain section #rolls{
+   min-height:40px;max-height:130px;overflow-y:auto;touch-action:pan-y;padding:2px 0
+ }
+ html[data-phone=landscape] #stage #curtain section #rolls li{
+   padding:4px 6px;line-height:1.18;margin:0
+ }
+}
+
+/* Small Mac windows: keep each expanded hit box inside its own control.
+   In the order dialog use the actual button instead of touch extensions. */
+html[data-desktop-stall][data-counter=short] #stage :is(#result,#sheet,#curtain) .action{position:relative}
+html[data-desktop-stall][data-counter=short] #stage :is(#sheet,#curtain) .action::before{content:none}
