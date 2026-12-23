@@ -23,11 +23,11 @@ const fits=(i,p)=>seatIDs.includes(i)&&index.includes(p)&&(p!==8||layout[i][3]>=
 const capacity=3;
 let serial=0;
 function read(){
- const s={v:1,coins:0,served:0,best:0,stars:0,chain:0,earned:0,spent:0,visits:[0,0,0,0],seats:[null,null,null,null],line:[],orders:[],active:null,log:[],owned:[],met:[]};
+ const s={v:1,coins:0,served:0,bunBest:0,best:0,stars:0,chain:0,earned:0,spent:0,visits:[0,0,0,0],seats:[null,null,null,null],line:[],orders:[],active:null,log:[],owned:[],met:[]};
  try{
    const d=JSON.parse((typeof window.xhStore==='string'?window.xhStore:localStorage.getItem(key))||'{}');
    if(d?.v!==1)return s;
-   for(const k of ['coins','served','best','stars','chain','earned','spent'])if(count(d[k]))s[k]=d[k];
+   for(const k of ['coins','served','bunBest','best','stars','chain','earned','spent'])if(count(d[k]))s[k]=d[k];
    if(Array.isArray(d.seats))for(let i of seatIDs){const p=d.seats[i];if(fits(i,p)&&!s.seats.includes(p)&&s.seats.filter(v=>v!==null).length<capacity)s.seats[i]=p}
    if(Array.isArray(d.visits))s.visits=s.visits.map((v,i)=>count(d.visits[i])?d.visits[i]:v);
    if(Array.isArray(d.log))s.log=d.log.filter(o=>valid(o)&&count(o.value)&&index.includes(o.person)).slice(-12);
@@ -149,12 +149,13 @@ function buy(i){
  const d=read();if(!Number.isInteger(i)||!perks[i]||d.owned.includes(i)||d.coins<perks[i][1]||d.active)return false;
  d.spent+=perks[i][1];d.coins-=perks[i][1];d.owned.push(i);save(d);return true;
 }
+function learnBun(n){const d=read();if(studied()[1]&&count(n)&&n<=12&&n>d.bunBest){d.bunBest=n;save(d)}}
 function learn(n){const d=read();if(count(n)&&n<=12&&n>d.best){d.best=n;save(d)}}
 function drop(id){
  const d=read(),at=d.orders.findIndex(a=>a.id===id&&!a.ready);
  if(at<0)return false;
  d.orders.splice(at,1);save(d);return true;
 }
-window.Xinghai={studied,canOpen,layout,menu,perks,open,arrive,read,offer,quote,accept,progress,present,buy,learn,drop,
+window.Xinghai={studied,canOpen,layout,menu,perks,open,arrive,read,offer,quote,accept,progress,present,buy,learn,learnBun,drop,
  deliverRoll:(id,g,n)=>ready('roll',id,g,n,15),deliverShrimp:(id,g,n)=>ready('shrimp',id,g,n,12)};
 })();

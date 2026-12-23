@@ -7,7 +7,7 @@
   if(!html.classList.contains('kindling'))return;
   const stage=document.getElementById('stage'), title=document.getElementById('titleInk');
   const media=matchMedia('(prefers-reduced-motion: reduce)');
-  const coverItems=['map','book','sound','chefSwitch'].map(id=>document.getElementById(id));
+  const coverItems=['map','book','sound','chefSwitch','miniKeys'].map(id=>document.getElementById(id));
   const layer=document.createElement('button'),canvas=document.createElement('canvas');
   layer.id='brandCurtain';layer.type='button';layer.setAttribute('aria-label','灶急了！跳过片头，进入封面');
   layer.append(canvas); stage.append(layer);

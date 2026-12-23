@@ -166,9 +166,38 @@ function boil(){
  for(const a of ready)advance(a,'steam');
  display()
 }
+// 营业仍是一次点击。只展示这桌订单当前的米皮，点下一种料可立即结束演出。
+function sweep(surface,batter){
+ if(!batter||!surface||reduce||!surface.animate)return;
+ const pass=make('quickScrape');pass.setAttribute('aria-hidden','true');
+ const plate=surface.querySelector('.plated');
+ if(!plate)return;
+ pass.append(batter);surface.append(pass);
+ const tool=()=>{const c=icon('blade');c.className='spatula';pass.append(c);return c};
+ const near=tool(),far=tool();
+ const duration=1450;
+ const motion=(node,keys)=>node.animate(keys,{duration,fill:'both'});
+ const pose=(offset,x,y,r,opacity=1)=>({offset,left:x+'%',top:y+'%',transform:'rotate('+r+'deg)',opacity});
+ // 刀锋始终朝向米皮，绕边后两板在前后两侧合拢。
+ motion(near,[pose(0,11,73,160),pose(.08,8,20,-110),pose(.23,88,19,-18),pose(.31,92,73,75),
+  pose(.4,50,80,160),pose(.63,50,54,160),pose(.69,50,54,160),
+  pose(.73,37,35,-110),pose(.77,37,43,-110),pose(.80,37,35,-110),
+  pose(.84,63,35,-110),pose(.88,63,43,-110),pose(.95,65,36,-110,0)]);
+ motion(far,[pose(0,50,10,-18,0),pose(.29,50,10,-18,0),pose(.41,50,16,-18),
+  pose(.63,50,27,-18),pose(.69,50,27,-18),pose(.76,50,17,-18,0)]);
+ motion(batter,[{offset:.38,scale:'1 1',top:'45%'},{offset:.64,scale:'1 .36',top:'41%'}]);
+ for(const [index,x] of [37,63].entries()){
+  const seam=make('cutEdge','span');seam.style.left=x+'%';pass.append(seam);
+  motion(seam,[{opacity:0,offset:0},{opacity:0,offset:.75+.11*index},{opacity:1,offset:.78+.11*index}])
+ }
+ motion(plate,[{opacity:0,offset:0},{opacity:0,offset:.89},{opacity:1}]);
+ const finish=motion(pass,[{opacity:1,offset:.88},{opacity:0}]);
+ finish.onfinish=()=>pass.remove();
+}
 function advance(a,k){
  const seq=recipe(a);
  if(a.ready||seq[a.step]!==k)return;
+ const sheet=k==='blade'&&slot(a.id)?.querySelector('.milk.cooked');
  if(a.step+1===seq.length){
    const fn=a.type==='shrimp'?X.deliverShrimp:X.deliverRoll;
    const max=a.type==='shrimp'?12:15;
@@ -180,6 +209,7 @@ function advance(a,k){
  }
  display();
  const b=slot(a.id);
+ if(sheet)sweep(b?.querySelector('.surface'),sheet);
  if(b){const [x,y]=middle(b.firstChild);spark(x,y,k==='steam'||b.classList.contains('ready')?6:2)}
  callbacks.changed()
 }

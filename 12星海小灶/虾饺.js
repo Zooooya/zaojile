@@ -15,9 +15,9 @@ const notes=!order?[
 ]:['澄面粉团，慢慢推开<br>中间稍厚，边缘薄','虾仁要留点颗粒<br>馅心放在正中间','从一侧依次捏紧<br>收成弯弯的梳子形','合盖，让蒸汽聚起来<br>指针对准金色收火','一笼四只，趁热上桌'];
 const subject=order?(order.seat+1)+' 号桌 · '+X.menu[order.person].name:'水晶虾饺';
 let level=0,score=[],busy=false,gesture=null,hit=0,errors=0,raf=0,running=false,prev=0,phase=0,distance=0,target=.64,radius=.113,action,progress,lastGood=false,heat=0;
-const lesson=location.hash==='#school';
+
 if(!order)document.body.classList.add('teaching');
-const home=()=>{stop();location.href=order||token?'星海小灶.html#hall':lesson?'星海小灶.html#school':'开篇.html#atlas'};
+const home=()=>{stop();location.href=order||token?'星海小灶.html#hall':'开篇.html#atlas'};
 $('#back').onclick=home;
 if(order)fillRoom(stored);
 labels.forEach((s,i)=>{const el=document.createElement('div');el.innerHTML='<b>'+s+'</b><span></span>';el.prepend(food([2,3,5,8][i]));steps.append(el)});
@@ -414,25 +414,27 @@ function steam(){
  fire.onclick=turn;action=k=>{if(k==='Space')turn()}
 }
 function complete(){
- const total=score.reduce((a,b)=>a+b,0);X.learn(total);add(8,50,68,25);vapor();spark(50,66,15);fx('finish');
+ const total=score.reduce((a,b)=>a+b,0);const basket=add(8,50,68,25);vapor();spark(50,66,15);fx('finish');
  const stamp=add('div',75,66,0,'paper prize');stamp.innerHTML='虾饺出笼<b>'+total+' / 12 星</b>';
- detail('最佳 '+X.read().best+' 星');hint.textContent=total===12?'晶莹剔透，趁热叹！':'新鲜出笼，香气扑鼻';
+ detail('端给陈伯尝尝');hint.textContent=total===12?'晶莹剔透，趁热叹！':'新鲜出笼，香气扑鼻';
  if(!order){
    // 出笼后保留一条能在下一笼试的建议，避开左右两颗按钮。
    const advice=score[3]<3?'白针进金区再收火':score[2]<3?'顺着饺边慢慢捏':score[1]<3?'馅对准圆心再松手':'';
    hint.textContent=advice?'下一笼，'+advice:'虾饺学会啦，趁热尝！';
  }
- const knowsRoll=X.studied()[0];
- $('#finish').textContent=order?'回店上菜 ›':knowsRoll?'上工作台 ›':'学布拉肠 ›';
+ $('#finish').textContent=order?'回店上菜 ›':'上菜 ›';
  $('#finish').onclick=()=>{
-   if(order&&!X.deliverShrimp(order.id,order.guest,total)){toast('订单状态已更新，回店查看');setTimeout(home,950);return}
-   location.href=order||knowsRoll?'星海小灶.html#hall':'端框铺浆.html'+rollMenu.hash(rollMenu.byGuest(0))+'&lesson=roll'
+   if(order){
+    if(!X.deliverShrimp(order.id,order.guest,total)){toast('订单状态已更新，回店查看');setTimeout(home,950);return}
+    location.href='星海小灶.html#hall';return
+   }
+   window.serveLesson('水晶虾饺',basket,labels,score,()=>show(0))
  }
 }
 $('#retry').onclick=()=>{fx('button');show(0)};
 addEventListener('keydown',e=>{
  if(e.key==='Escape'){home();return}
- if(e.key==='Enter'&&level===4){$('#finish').click();return}
+ if(e.key==='Enter'&&level===4&&!e.repeat&&!e.target.closest?.('button')){$('#finish').click();return}
  if(!['Space','ArrowUp','ArrowDown'].includes(e.code)||e.metaKey||e.altKey)return;
  e.preventDefault();if(!e.repeat&&!busy)action?.(e.code)
 });

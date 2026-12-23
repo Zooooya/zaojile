@@ -98,3 +98,8 @@
  #hospitality.graded #verdict{top:12%;width:30vw;font-size:2.24vw;right:1vw}
  #hospitality.graded .teaKey{font-size:3vw}
 }
+#hospitality button{font-family:inherit}
+#hospitality.dimSum.graded #serveHome{left:calc(var(--lx) + 7.6em)}
+#hospitality.dimSum.graded #serveAgain{left:var(--lx)}
+#hospitality.dimSum #verdict p{font-size:.89em}
+#hospitality.dimSum #wholeScore .grade span:last-child{color:#bc5015;font-family:system-ui}

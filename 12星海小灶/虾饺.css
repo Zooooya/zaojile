@@ -62,3 +62,11 @@ body.teaching::before{background-image:url('../05铺浆/灶台.webp')}
 #action .dragpad{touch-action:none}
 #action .roller{filter:drop-shadow(0 var(--drop,.6cqw) .38cqw #602e1255);transition:opacity .23s}
 @media(prefers-reduced-motion:reduce){#action .roller{transition:none}}
+.buns #steps div:first-child canvas{width:5.2cqw;transform:none}
+.buns .pinchDot{width:4.5cqw;aspect-ratio:1;background:radial-gradient(#ffc840,#d85c14);box-shadow:0 .15cqw .5cqw #87431888;border:.28cqw solid #fff7bf;border-radius:50%;color:#fffee8;animation:bunShine 1.6s ease-in-out infinite}
+.buns .roeTarget{width:9.8cqw;background:transparent;border-radius:50%}
+.buns .roeTarget canvas{width:100%}
+.buns .roeTarget:enabled:hover{filter:brightness(1.25)}
+.buns #meat{animation:float 2s infinite}
+.buns #note{width:21%}
+@keyframes bunShine{50%{box-shadow:0 0 0 .45cqw #ffdf7055,0 0 1cqw .18cqw #ffcf38;filter:brightness(1.12)}}@media(prefers-reduced-motion:reduce){.buns .pinchDot{animation:none}}

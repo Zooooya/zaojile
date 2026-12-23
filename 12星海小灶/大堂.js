@@ -163,7 +163,7 @@ function arrive(i,p){
 }
 Kitchen.init({changed,locate,serve,target,hide:()=>{if(!ticket.hidden){hideTicket();chairs(X.read())}}});
 const studied=X.studied;
-function goCourse(i){fx('button');location.href=i?'水晶虾饺.html#school':'端框铺浆.html'+rollMenu.hash(rollMenu.byGuest(0))+'&lesson=roll'}
+function goCourse(i){fx('button');location.href=i?'西关早市.html#shrimp':'端框铺浆.html'+rollMenu.hash(rollMenu.byGuest(0))+'&lesson=roll'}
 function school(){
  const learned=studied();
  $('#school').hidden=false;outside.inert=true;
@@ -242,7 +242,7 @@ $('#open').onclick=()=>{
  if(window.xhWelcome)window.xhWelcome(arriveAfterCurtain);
  else arriveAfterCurtain();
 };
-$('#outside .lesson').onclick=()=>{fx('button');location.href='水晶虾饺.html'};
+$('#outside .lesson').onclick=()=>{fx('button');location.href='西关早市.html#shrimp'};
 $('#back').onclick=back;$('#close').onclick=close;
 book.onclick=()=>{Kitchen.cancel();hideTicket();chairs(X.read());fx('button');ledger();$('#close').focus({preventScroll:true})};
 overlay.onclick=e=>{if(e.target===overlay)close()};

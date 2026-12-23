@@ -1,0 +1,23 @@
+#miniKeys{position:absolute;right:26.7%;top:4.45%;display:flex;align-items:center;gap:.55em;font:clamp(12px,min(1.5vw,2.25vh),26px)/1 ink,serif;color:#125748}
+#chefSwitch[hidden]~#miniKeys,.kindling #miniKeys,.ignited #miniKeys,#stage.atlas #miniKeys{display:none}
+#miniKeys button,#bulletin button{position:relative;display:flex;gap:.26em;align-items:center;font:inherit;color:inherit;background:linear-gradient(#fffee9,#ffdfa7);border:1.6px solid #cd8532;box-shadow:0 .12em #99531f,inset 0 0 0 .1em #fff7cf,0 .2em .4em #66331540;border-radius:2em;padding:.46em .69em;white-space:nowrap}
+#miniKeys button:before{content:'';position:absolute;inset:-.42em -.15em}
+#miniKeys button:hover,#bulletin button:hover{filter:brightness(1.07);transform:translateY(-1px)}
+#miniKeys svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#bulletin{width:min(51vw,73vh,740px);padding:1.7em 2em 1.4em;box-sizing:border-box;overflow:auto;max-height:85vh;border-radius:1.45em;background:linear-gradient(135deg,#fffcee,#fff0ce);border:.14em solid #cf8636;box-shadow:inset 0 0 0 .17em #ffe7a7,inset 0 0 0 .21em #d59b50,0 .8em 2em #30160050;color:#164e41;font:clamp(15px,min(1.89vw,2.83vh),31px)/1.55 ink,serif}
+#bulletin::backdrop{background:#052d2c88;backdrop-filter:blur(3px)}
+#bulletin h2{text-align:center;font:inherit;font-size:1.55em;letter-spacing:.14em;margin:0 0 .5em}
+#bulletin h2::before,#bulletin h2::after{content:'✿';color:#cf4625;font-size:.65em;padding:.75em}
+#bulletin p{margin:.65em 0;font-size:.93em;color:#70401d}
+#bulletin b{color:#b54623;font-weight:400}
+#bulletin button{margin:1em auto 0;color:#fff6cf;background:linear-gradient(#21846e,#074b40);padding:.5em 1.65em}
+#siuMai.lesson{height:23%;border-radius:25%}
+#siuMai .plaque{position:absolute;bottom:0;left:3%;width:94%;height:23%;--glaze:linear-gradient(#ba5824,#973719)}
+#siuMai.lock .plaque{--glaze:linear-gradient(#89603a,#633f30);font-size:calc(var(--u)*1.56)}
+@media(max-aspect-ratio:1/1){#miniKeys{font-size:1.8vw}#bulletin{width:82vw}}
+@media(max-height:540px) and (orientation:landscape){
+ #bulletin{width:min(80vw,660px);max-height:91vh;padding:.9em 1.45em;font-size:clamp(13px,3.7vh,18px);line-height:1.35}
+ #bulletin h2{font-size:1.3em;margin-bottom:.3em}
+ #bulletin p{margin:.48em 0}
+ #bulletin button{margin:.65em auto 0;padding:.45em 1.6em}
+}

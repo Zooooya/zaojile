@@ -5,7 +5,7 @@
   const get=id=>document.getElementById(id),stage=get('stage'), still=get('view');
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const present=()=>stage.dataset.page==='market';
-  if(!present()||reduce.matches){stage.classList.remove('rising');return}
+  if(stage.classList.contains('expanding')||!present()||reduce.matches){stage.classList.remove('rising');return}
   // Foot positions, sparks and the marker split share the original camera coordinates.
   // The video cache and the visible backing store use real export pixels.
   const W=1728,H=1152;
@@ -148,7 +148,7 @@
   }
   function tick(now){
     if(done||manual||suspended)return;
-    if(!present()||reduce.matches){finish('away');return}
+    if(stage.classList.contains('expanding')||!present()||reduce.matches){finish('away');return}
     // The audio-free film is the master clock. A slow decoder cannot cause
     // a character to jump out before the last bamboo table leg has landed.
     sample();

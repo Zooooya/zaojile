@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><script src="browser.js"></script><meta charset="utf-8"><title>水晶虾饺 · 灶急了！</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="12星海小灶/小灶.css"><link rel="stylesheet" href="12星海小灶/虾饺.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><script src="browser.js?v=142"></script><meta charset="utf-8"><title>水晶虾饺 · 灶急了！</title><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="stylesheet" href="12星海小灶/小灶.css?v=142"><link rel="stylesheet" href="12星海小灶/虾饺.css?v=142"><link rel="stylesheet" href="10上桌/上桌.css?v=142"></head>
 <body><main id="stage"><div id="room"></div>
 <section id="bench"></section>
 <div id="steps" class="paper"></div>
@@ -11,9 +11,31 @@
 <button id="retry" class="ivory" hidden>再做一笼</button>
 <button id="finish" class="jade" hidden>出笼上菜 ›</button>
 <button id="back" aria-label="返回"><svg viewBox="0 0 24 24"><path d="M10 4 2 12l8 8M3 12h18"/></svg></button><button id="sound" aria-label="声音" aria-pressed="true"><svg viewBox="0 0 28 28"><path fill="currentColor" stroke="none" d="M1 9h5l8-7v24l-8-7H1z"/><path class="on" d="M18 8q5 6 0 12M22 4q8 10 0 20"/><path class="off" d="m18 10 8 8m-8 0 8-8"/></svg></button><div id="toast" class="sign" role="status" hidden></div></main>
-<script src="角色/角色.js"></script>
-<script src="音效/交互声音.js"></script>
-<script src="06下馅/订单.js"></script>
-<script src="12星海小灶/生意.js"></script>
-<script src="12星海小灶/小灶.js"></script>
-<script src="12星海小灶/虾饺.js"></script></body></html>
+<div id="hospitality" role="dialog" aria-modal="true" aria-label="西关茶座" hidden tabindex="-1">
+  <canvas class="salonArt" id="teaScene" aria-hidden="true"></canvas>
+  <canvas class="salonArt" id="teaMist" aria-hidden="true"></canvas>
+  <button class="teaIcon" id="serveBack" aria-label="返回出笼"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 11 9 24l13 13M9 24h30" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/></svg></button>
+  <button class="teaIcon" id="serveSound" aria-label="音效" aria-pressed="true"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M6 17h8l11-9v32l-11-9H6z"/><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M31 16q6 8 0 16M37 10q10 14 0 28"/><path d="M6 38 43 9"/></g></svg></button>
+  <button id="tasteRoll" tabindex="-1" aria-label="请街坊尝尝" hidden></button>
+  <button id="dishReady" class="teaKey" hidden></button>
+  <aside id="verdict" aria-live="polite" hidden>
+    <h2><span id="diner"></span><span class="redStamp">西<br>关</span></h2>
+    <p id="teaReply"></p>
+    <div id="teaScore"><span>淋汁</span><span id="teaStars"></span></div>
+    <div id="wholeScore"></div>
+    <button id="recordNote" hidden></button>
+  </aside>
+  <button id="serveNext" class="teaKey" hidden></button>
+  <button id="serveAgain" class="teaKey pale" hidden>再做一笼</button>
+  <button id="serveHome" class="teaKey" hidden>回图册 〉</button>
+</div>
+
+<script src="角色/角色.js?v=142"></script>
+<script src="音效/交互声音.js?v=142"></script>
+<script src="06下馅/订单.js?v=142"></script>
+<script src="12星海小灶/生意.js?v=142"></script>
+<script src="12星海小灶/小灶.js?v=142"></script>
+<script src="10上桌/影片/盘位.js?v=142"></script>
+<script src="10上桌/上桌.js?v=142"></script>
+<script src="13茶点/奉茶.js?v=142"></script>
+<script src="13茶点/课程.js?v=142"></script></body></html>

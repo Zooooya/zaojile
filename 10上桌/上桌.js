@@ -53,6 +53,8 @@ function land(s){
 function release(s){
  const f=s?.film;if(!f?.video)return;
  const v=f.video;f.video=null;f.detachSound?.();
+ v.onplaying=v.onwaiting=v.onpause=null;
+ window.zaoSound?.('-serve');
  clearTimeout(f.watchdog);clearTimeout(f.start);
  f.pause=f.resume=f.poll=f.fallback=null;
  if(f.callback!=null)v.cancelVideoFrameCallback?.(f.callback);
@@ -100,9 +102,16 @@ function startFilm(s){
  // 后台窗口可能节流解码回调，此时以媒体时钟补帧，不能提前解锁品尝。
  f.poll=()=>{if(!v.paused&&(!f.decodedAt||Date.now()-f.decodedAt>70))update(v.currentTime)};
  v.muted=v.defaultMuted=v.playsInline=true;v.preload='auto';
+ // Follow the actual movie, including buffering, backgrounding and resume.
+ const syncServe=()=>{
+    if(!live()||f.asleep||v.paused||v.ended||document.hidden||v.readyState<2)return;
+    window.zaoSound?.((s.chef==='ni'?'serveN:':'serveQ:')+Math.round(v.currentTime*1000));
+ };
+ v.onplaying=syncServe;
+ v.onpause=v.onwaiting=()=>{if(live())window.zaoSound?.('-serve')};
  v.onerror=fallback;
  v.onended=()=>update(v.currentTime,true);
- v.ontimeupdate=()=>{if(!f.decodedAt||Date.now()-f.decodedAt>95)update(v.currentTime)};
+ v.ontimeupdate=()=>{if(v.readyState>=3)syncServe();if(!f.decodedAt||Date.now()-f.decodedAt>95)update(v.currentTime)};
  v.onloadeddata=()=>update(v.currentTime);
  if(v.requestVideoFrameCallback)f.callback=v.requestVideoFrameCallback(tick);
  f.detachSound=window.serveTrack?.attach(v,s.chef);
@@ -171,7 +180,14 @@ function compose(s,i){
  const [x,y,w,h,a=0]=plate(s,i);
  if(!w){s.frame=i;return}
  c.save();c.translate(x,y);c.rotate(a);
- c.drawImage(s.food,-w*.45,-h*.455,w*.90,h*.816);c.restore();
+ if(s.lesson){
+    // 竹笼底部随青花托盘，笼壁高度独立于盘面俯角。
+    const bw=w*.61,bh=bw*.32+h*.55,top=h*.22-bh;
+    c.save();c.fillStyle='#76371e55';c.shadowColor='#57271699';c.shadowBlur=w*.03;
+    c.beginPath();c.ellipse(0,h*.06,bw*.46,h*.23,0,0,Math.PI*2);c.fill();c.restore();
+    c.drawImage(s.food,-bw/2,top,bw,bh);
+ }else c.drawImage(s.food,-w*.45,-h*.455,w*.90,h*.816);
+ c.restore();
  s.frame=i;
 }
 function shimmer(c,x,y,r,opacity){
@@ -186,7 +202,7 @@ function air(s,t,still){
  if(still)return;
  const [x,y,w,h]=plate(s,s.frame);
  if(!w)return;
- c.save();c.translate(x,y);c.scale(w/600,w/600);
+ c.save();c.translate(x,y-(s.lesson?w*.20:0));c.scale(w/600,w/600);
  for(let i=0;i<4;i++){
     const f=(t*.52+i*.237)%1,xx=(i-1.5)*66+15*Math.sin(t*2+i);
     const yy=-16-f*143;
@@ -216,7 +232,7 @@ function paint(){
  if(!s.shown){
     if(t<0&&!still)return;
     s.shown=true;dlg.hidden=false;stage.inert=true;
-    dlg.setAttribute('aria-label',window.chefName+'上菜，'+s.customer+'的布拉肠');
+    dlg.setAttribute('aria-label',window.chefName+'上菜，'+s.customer+'的'+(s.dish||'布拉肠'));
     layout(s);dlg.focus({preventScroll:true});
  }
  // 热气从桌面升起带出新画面，限制两只餐碟同时可见的范围。
@@ -255,6 +271,7 @@ function close(){
 }
 async function enter({detail}){
  if(ticket)return;
+ dlg.classList.toggle('dimSum',!!detail.lesson);
  const tag=++serial;
  const eta=clock()+.29;
  const s=ticket={...detail,shown:false,ready:false,frame:-1,tasted:false};
@@ -311,7 +328,7 @@ function wholeScore(s){
  if(order.lesson&&complete){
     const graduate=window.Xinghai.canOpen();
     $('serveNext').textContent=graduate?'上工作台 〉':'学做虾饺 〉';
-    $('serveNext').onclick=()=>leaveTable(graduate?'星海小灶.html#hall':'水晶虾饺.html#school');
+    $('serveNext').onclick=()=>leaveTable(graduate?'星海小灶.html#hall':'西关早市.html#shrimp');
  }
  $('serveNext').hidden=false;
  $('teaScore').hidden=true;dlg.classList.add('graded');
@@ -333,7 +350,20 @@ function leaveTable(target){
 function verdict(){
  const s=ticket;if(!s?.ready||s.tasted)return;
  s.tasted=true;taste.hidden=invite.hidden=true;
- $('diner').textContent=s.customer;$('teaReply').textContent=message(s);
+ $('diner').textContent=s.customer;
+ if(s.lesson){
+    const {grade,labels,marks,total}=s.lesson,info=grade();
+    $('teaReply').textContent=info.msg;$('teaScore').hidden=true;
+    const out=$('wholeScore');out.dataset.total=total;
+    out.innerHTML=labels.map((label,i)=>'<div class="grade"><span>'+label+'</span><span>'+'★'.repeat(marks[i])+'☆'.repeat(3-marks[i])+'</span></div>').join('')+
+     '<div class="sum"><span>'+s.dish+'</span><b>'+total+'<small> / 12</small></b></div>';
+    reply.hidden=false;dlg.classList.add('graded');
+    const next=$('serveNext');next.hidden=false;next.textContent=info.next;
+    next.onclick=()=>{if(info.url)leaveTable(info.url);else retry(true)};
+    home.hidden=info.url==='开篇.html#atlas';home.textContent='回图册';again.hidden=!info.url;
+    next.focus({preventScroll:true});window.zaoSound?.('reward');return
+ }
+ $('teaReply').textContent=message(s);
  $('teaStars').innerHTML=[0,1,2].map(j=>'<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 23 12 34 13 26 21 28 33 18 27 8 33 10 21 2 13 13 12Z" stroke="#a24b12" stroke-linejoin="round" stroke-width="2.4" fill="'+(j<s.stars?'#ffcf3f':'#fff5d6')+'"/></svg>').join('');
  $('teaScore').setAttribute('aria-label','淋汁 '+s.stars+' 颗星');
  reply.hidden=home.hidden=false;again.hidden=s.soy===4;
@@ -342,21 +372,22 @@ function verdict(){
     $('serveNext').focus({preventScroll:true});
  }else home.focus({preventScroll:true});
 }
-function retry(){
+function retry(restart=false){
  if(!ticket||back.disabled)return;
+ if(ticket.lesson){const cb=ticket.lesson.retry;close();if(restart===true)cb();else $('finish').focus({preventScroll:true});return}
  close();$('scrapeRetry').click();$('scrapeZone').focus({preventScroll:true});
 }
 $('recordNote').onclick=()=>{if(ticket?.tasted)location.href='口味试搭.html#book'};
 taste.onclick=invite.onclick=verdict;
-again.onclick=back.onclick=retry;
-home.onclick=()=>leaveTable(window.fillingOrder.homeURL);
+again.onclick=()=>retry(true);back.onclick=()=>retry();
+home.onclick=()=>leaveTable(ticket?.lesson?'开篇.html#atlas':window.fillingOrder.homeURL);
 const audio=$('serveSound');
 function sync(){audio.setAttribute('aria-pressed',$('sound').getAttribute('aria-pressed'))}
 new MutationObserver(sync).observe($('sound'),{attributes:true,attributeFilter:['aria-pressed']});
 audio.onclick=()=>{$('sound').click();sync()};sync();
 addEventListener('keydown',e=>{
  if(!ticket||e.metaKey||e.ctrlKey||e.altKey)return;
- if(!ticket.shown){e.preventDefault();e.stopImmediatePropagation();return}
+ if(!ticket.shown||e.repeat){e.preventDefault();e.stopImmediatePropagation();return}
  if(e.key==='Escape'||e.key.toLowerCase()==='r'){e.preventDefault();retry()}
  if((e.key==='Enter'||e.key===' ')&&!e.target.closest?.('button')){e.preventDefault();verdict()}
  e.stopImmediatePropagation();
