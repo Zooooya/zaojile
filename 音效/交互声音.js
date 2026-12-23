@@ -26,7 +26,7 @@
   function webPlayer(){
     const Context=window.AudioContext||window.webkitAudioContext;
     const gains={gdUp:0.253,leaf:0.35,kite1:0.246,kite2:0.258,kite3:0.246,kite4:0.246,wrong:0.23,eggTap:0.316,eggFlow:0.246,clothDown:0.341,clothUp:0.35,onion1:0.268,onion2:0.246,onion3:0.246,onion4:0.246,beef1:0.35,beef2:0.246,beef3:0.246,beef4:0.246,beef5:0.284,beef6:0.35,beef7:0.336,beef8:0.35,beef9:0.35,
-      hover:.075,button:.74,start:.60,pop:.22,popChen:.22,intro:.26,rise:.16,chen:.23,order:.55,pour:.95,fill:.11,
+      hover:.075,button:.74,start:.60,pop:.22,popChen:.22,intro:.26,rise:.16,chen:.23,chenHar:.24,chenBun:.30,order:.55,pour:.95,fill:.11,
       fail:.30,reward:.39,finish:.83,in:.26,out:.17,scrape:.16,soy:.31,steam:.28,timer:.16,birds:.80,xhStreet:.86,xhHall:.92,xhDoor:.19};
     const pref='zaojile.muted';
     const buffers=new Map(),live=new Map(),wanted=new Set();
@@ -50,7 +50,7 @@
       const item=live.get(id);
       live.delete(id);
       if(item?.source)try{
-        if((id==='chen'||id==='intro')&&item.level&&ctx.state==='running'&&!blocked()){
+        if((id.startsWith('chen')||id==='intro')&&item.level&&ctx.state==='running'&&!blocked()){
           item.level.gain.setValueAtTime(item.level.gain.value,ctx.currentTime);
           item.level.gain.linearRampToValueAtTime(0,ctx.currentTime+.03);
           item.source.stop(ctx.currentTime+.04);
@@ -91,14 +91,16 @@
       prepare(file).then(buffer=>{
         if(live.get(id)!==item)return;
         const delay=(performance.now()-queued)/1000;
-        if(blocked()||(!loop&&delay>((actor||id==='intro') ? .09 : id==='chen' ? 1.5 : .55))||((actor||id==='rise'||id==='intro')&&ctx.state!=='running')){stop(id);if(id==='xhDoor')sync();return}
+        // 双铺首句随当前对话生效。切句、静音或离开时会从 live 移除，慢网仍能等到录音。
+        const dialogue=id==='chenHar'||id==='chenBun';
+        if(blocked()||(!loop&&delay>((actor||id==='intro') ? .09 : dialogue ? Infinity : id==='chen' ? 1.5 : .55))||((actor||id==='rise'||id==='intro')&&ctx.state!=='running')){stop(id);if(id==='xhDoor')sync();return}
         const source=ctx.createBufferSource(),level=ctx.createGain();
         item.source=source;item.level=level;
         source.buffer=buffer;source.loop=loop;level.gain.value=gains[id];
         source.connect(level).connect(master);
-        source.onended=()=>{if(live.get(id)===item)live.delete(id);source.disconnect();level.disconnect();if(id==="xhDoor")sync();else if(id==="intro"||id==="chen")syncMusic()};
+        source.onended=()=>{if(live.get(id)===item)live.delete(id);source.disconnect();level.disconnect();if(id==="xhDoor")sync();else if(id==="intro"||id.startsWith("chen"))syncMusic()};
         source.start(0,id==='xhDoor'?doorOffset+delay:(id==='rise'||id==='intro')?delay:0);
-        if(id==='intro'||id==='chen')syncMusic();
+        if(id==='intro'||id.startsWith('chen'))syncMusic();
       }).catch(()=>{buffers.delete(file);if(live.get(id)===item){stop(id);if(id==="xhDoor")sync()}});
     }
     const shop=page==='星海小灶.html',song=shop?'Dim Sum at Dawn':'Html';
@@ -107,7 +109,7 @@
       if(player){
         if(!away){
           player.toggle(quiet);
-          player.lower(!!(live.get('intro')?.source||live.get('chen')?.source));
+          player.lower(!!(live.get('intro')?.source||live.get('chen')?.source||live.get('chenHar')?.source||live.get('chenBun')?.source));
         }
         return
       }
@@ -119,7 +121,7 @@
         try{music.currentTime=Number(sessionStorage.getItem('zaojile.'+song))||0}catch{}
       }
       if(music.paused)music.play().catch(()=>{});
-      const duck=!shop&&(live.get('intro')?.source||live.get('chen')?.source);
+      const duck=!shop&&(live.get('intro')?.source||live.get('chen')?.source||live.get('chenHar')?.source||live.get('chenBun')?.source);
       gain.gain.setTargetAtTime(duck?.035:.115,ctx.currentTime,duck?.025:.14);
     }
     addEventListener('pagehide',()=>{away=true;sync();if(music){music.pause();try{sessionStorage.setItem('zaojile.'+song,music.currentTime)}catch{}}});
@@ -198,13 +200,14 @@
       master.gain.value=.60;master.connect(ctx.destination);
     }
     // 早市是新文档。允许自动播放的 WebView 可随动画起播，受限网页不在下次点击补响。
-    if(page==='西关早市.html'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(page==='西关早市.html'){
       try{
         if(localStorage.getItem(pref)!=='1'){
           ensureContext();
           prepare('rise').catch(()=>buffers.delete('rise'));
           prepare('pop').catch(()=>buffers.delete('pop'));
-          prepare('chen').catch(()=>buffers.delete('chen'));
+          const line=location.hash==='#shrimp'?'chenHar':location.hash==='#siumai'?'chenBun':'chen';
+          prepare(line).catch(()=>buffers.delete(line));
         }
       }catch{}
     }

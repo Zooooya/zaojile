@@ -312,7 +312,8 @@ function wholeScore(s){
  out.innerHTML=rows.join('')+'<div class="sum"><span>'+title+'</span><b>'+total+' <small>/ '+(5-first)*3+'</small></b></div>';
  const best=window.stallBest,old=best[guest];
  if(complete&&total>old){
-    window.saveRollBest(guest,total);
+    if(window.ZJBook?.active){if(total>=7)window.ZJBook.record({best:best.map((n,i)=>i===guest?total:n)})}
+    else window.saveRollBest(guest,total);
     best[guest]=total;
  }
  const count=best.filter(Boolean).length;

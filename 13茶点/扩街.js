@@ -56,9 +56,9 @@ function draw(f){
  if(bun)build("shrimp",90);build(mode,f-36);
  for(const n of [hero,'chen','mark']){if(n==='mark')c.globalAlpha=ease((f-130+9)/9);c.drawImage(imgs[m.actors[n]],...m.originalRect)}c.globalAlpha=1
 }
-const lines=bun?['虾饺整得几靓喎！今次试吓干蒸烧卖，记住留返个口，唔好捏埋呀！',
+const lines=bun?['啲虾饺整得几靓喎！今次试吓干蒸烧卖。喂，记住要留返个口，唔好捏埋呀！',
  '陈伯，咁我托住个底，轻轻收一收腰，留返上面朵花。','啱喇！再点少少鱼籽，趁热端过嚟啦！']:
- ['早晨呀！今日想食笼水晶虾饺，皮要薄，仲要睇得见入面只虾㗎！',
+ ['早晨呀！今日想食笼水晶虾饺，啲皮要薄薄哋，仲要睇得见入面嗰只虾㗎！',
  '陈伯，皮咁薄，夹起嚟会唔会穿㗎？','边薄，中间厚少少。沿住一边捏出弯弯嘅梳背，就得喇！'];
 const talk=el('talk'),goOn=el('accept');
 let index=-1,ready=false,frame=0,last=null,raf=0,rose=false;
@@ -75,6 +75,7 @@ function say(i){
  if(!i&&!quiet&&!document.hidden)window.zaoSound(voice)
 }
 function finish(){
+ if(index>=0)return;
  cancelAnimationFrame(raf);frame=130;if(ready)draw(130);window.zaoSound('-rise');say(0)
 }
 function tick(now){
@@ -98,7 +99,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{cancelAnimationFrame(raf);stopVoice()});
 addEventListener('pageshow',e=>{if(e.persisted&&frame<130&&ready){cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick)}});
-const load=file=>{const img=imgs[file]=new Image();img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=144':file;return img.decode()};
+const load=file=>{const img=imgs[file]=new Image();img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=150':file;return img.decode()};
 Promise.all([m.background,m.market,m.actors[hero],m.actors.chen,m.actors.mark,...(bun?['shrimp','siumai']:['shrimp']).flatMap(k=>{const s=m.shops[k];return [s.gate,s.still,...s.layers].map(a=>a.file)})].map(load)).then(()=>{
  ready=true;if(frame>=130)draw(130);else if(less.matches)finish();else raf=requestAnimationFrame(tick)
 }).catch(()=>{layer.hidden=true;ready=false;finish()});

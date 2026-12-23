@@ -14,6 +14,7 @@
   window.setChef=id=>{
     if(!valid(id))return;
     apply(id);
+    if(window.ZJBook?.active){window.ZJBook.record({chef:id});return}
     try{localStorage.setItem(key,id)}catch{}
     window.webkit?.messageHandlers?.chefChoice?.postMessage(id);
   };

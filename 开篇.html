@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><script src="browser.js?v=144"></script>
-<meta charset="utf-8">
+<head><meta charset="utf-8"><script src="browser.js?v=150"></script>
+<meta charset="utf-8"><script src="14食记/进度.js?v=150"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="手机画幅.js?v=144"></script>
-<script src="音效/交互声音.js?v=144"></script>
+<script src="手机画幅.js?v=150"></script>
+<script src="音效/交互声音.js?v=150"></script>
 
 <meta name="color-scheme" content="light">
 <title>灶急了！ · 食游中国篇</title>
@@ -23,7 +23,7 @@ if(!location.hash && (window.__brandLaunch || window.__brandPreview||watchAgain)
   }
 }
 </script>
-<script src="角色/角色.js?v=144"></script>
+<script src="角色/角色.js?v=150"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -119,10 +119,10 @@ html.kindling:not(.ignited) #stage>*{visibility:hidden}
 #brandCurtain::after{content:"跳过  ›";color:#743b16;background:#fff9dffc;border:1.6px solid #db943f;box-shadow:0 2px 5px #48230750;padding:.3em .78em .32em;border-radius:2em;position:absolute;right:2.7%;bottom:3.8%;font:clamp(15px,1.7vw,23px)/1.2 ink,"Kaiti SC",serif;opacity:0;transition:opacity .14s}
 #brandCurtain:focus-visible::after,#brandCurtain.prompt::after{opacity:.98}
 </style>
-<link rel="stylesheet" href="选角.css?v=144">
-<link rel="stylesheet" href="前厅适配.css?v=144">
-<link rel="stylesheet" href="手机前厅.css?v=144">
-<link rel="stylesheet" href="13茶点/封面.css?v=144"></head>
+<link rel="stylesheet" href="选角.css?v=150">
+<link rel="stylesheet" href="前厅适配.css?v=150">
+<link rel="stylesheet" href="手机前厅.css?v=150">
+<link rel="stylesheet" href="13茶点/封面.css?v=150"><link rel="stylesheet" href="14食记/食记.css?v=150"></head>
 <body class="foyer cover">
 <main id="stage" aria-label="灶急了！ 食游中国篇">
 <section id="map" class="page" aria-label="中国地图">
@@ -180,9 +180,12 @@ html.kindling:not(.ignited) #stage>*{visibility:hidden}
  </svg>
 </button>
 <nav id="miniKeys" aria-label="封面小工具">
+<button id="teamKey" aria-label="团队入口" title="团队入口" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5.5"/><path d="M12 13l8 8m-5-5 3-3m0 6 3-3"/></svg><span></span></button>
+<button id="playerKey" aria-haspopup="dialog" aria-label="账号与存档"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2z"/></svg><span>账号</span></button>
 <button id="noticeKey" aria-haspopup="dialog" aria-controls="bulletin" aria-label="主页公告"><svg viewBox="0 0 24 24"><path d="M3 6h18v13H3zM3 6l9 7 9-7"/></svg>公告</button>
 <button id="replayKey" aria-label="回看开场动画"><svg viewBox="0 0 24 24"><path d="M4 10a9 9 0 1 1 2 8M4 5v5h5M11 9l5 3-5 3z"/></svg>回看片头</button></nav>
-</main><dialog id="bulletin" aria-labelledby="newsHeading"><h2 id="newsHeading">主页公告</h2>
+</main><dialog id="shelf" aria-labelledby="shelfTitle"><button type="button" id="shelfClose" aria-label="关闭">×</button><div class="seal">灶</div><h2 id="shelfTitle">我的食记</h2><section id="shelfBody"></section><div id="shelfHint" role="status"></div></dialog>
+<dialog id="bulletin" aria-labelledby="newsHeading"><h2 id="newsHeading">主页公告</h2>
 <p><b>双板刮粉</b><br>沿金线绕一圈，推下方刮板，再切两刀。营业时点一下刮板，就能自动收拢切段。</p>
 <p><b>西关早市开新铺啦</b><br>翻到广东美食图册，点水晶虾饺。陈伯在骑楼下等你，记得把热腾腾的虾饺端给他尝尝。</p>
 <p><b>下一笼，干蒸烧卖</b><br>虾饺课拿到七颗星，烧卖铺就开门。来试试收腰、点鱼籽，给烧卖留一圈花边。</p>
@@ -287,7 +290,7 @@ for(const b of document.querySelectorAll('.lock')){
   };
 }
 addEventListener('keydown',e=>{
-  if(el('bulletin').open||el('chefBook').open||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
+  if(el('shelf').open||el('bulletin').open||el('chefBook').open||e.defaultPrevented||e.altKey||e.metaKey||e.ctrlKey||e.repeat)return;
   const book=location.hash==='#atlas';
   if(e.key==='Escape'){e.preventDefault();if(book)closeBook(true);else if(location.hash==='#map')el('toTitle').click()}
   if(e.key==='Enter'&&document.activeElement===document.body){
@@ -298,24 +301,24 @@ addEventListener('hashchange',renderPage);
 addEventListener('pageshow',event=>{if(event.persisted)renderPage()});
 renderPage();
 </script>
-<script src="12星海小灶/生意.js?v=144"></script>
-<script src="13茶点/封面.js?v=144"></script>
-<script src="选角.js?v=144"></script>
-<script src="风物.js?v=144"></script>
-<script src="纸鸢.js?v=144"></script>
-<script src="地标.js?v=144"></script>
-<script src="02立体地图/浮起/轨迹.js?v=144"></script>
-<script src="02立体地图/启程.js?v=144"></script>
+<script src="12星海小灶/生意.js?v=150"></script>
+<script src="13茶点/封面.js?v=150"></script><script src="14食记/食记.js?v=150"></script>
+<script src="选角.js?v=150"></script>
+<script src="风物.js?v=150"></script>
+<script src="纸鸢.js?v=150"></script>
+<script src="地标.js?v=150"></script>
+<script src="02立体地图/浮起/轨迹.js?v=150"></script>
+<script src="02立体地图/启程.js?v=150"></script>
 <script>mapTravel.launch()</script>
-<script src="开卷.js?v=144"></script>
-<script src="00片头/墨迹.js?v=144"></script>
-<script src="00片头/眼神.js?v=144"></script>
-<script src="00片头/宫灯.js?v=144"></script>
-<script src="00片头/茶市.js?v=144"></script>
-<script src="00片头/绒羊.js?v=144"></script>
-<script src="00片头/三羊.js?v=144"></script>
-<script src="00片头/锅气.js?v=144"></script>
-<script src="手机前厅.js?v=144"></script>
-<script src="00片头/开灶.js?v=144"></script>
+<script src="开卷.js?v=150"></script>
+<script src="00片头/墨迹.js?v=150"></script>
+<script src="00片头/眼神.js?v=150"></script>
+<script src="00片头/宫灯.js?v=150"></script>
+<script src="00片头/茶市.js?v=150"></script>
+<script src="00片头/绒羊.js?v=150"></script>
+<script src="00片头/三羊.js?v=150"></script>
+<script src="00片头/锅气.js?v=150"></script>
+<script src="手机前厅.js?v=150"></script>
+<script src="00片头/开灶.js?v=150"></script>
 </body>
 </html>

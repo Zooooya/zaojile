@@ -59,6 +59,7 @@ function save(d){
  d.active=d.orders[0]??null;
  const raw=JSON.stringify(d),native=window.webkit?.messageHandlers?.xhStore;
  if(native||typeof window.xhStore==='string')window.xhStore=raw;
+ if(window.ZJBook?.active){window.ZJBook.record({shop:raw});return}
  if(native)native.postMessage(raw);
  else try{localStorage.setItem(key,raw)}catch{window.xhStore=raw}
 }
@@ -96,6 +97,7 @@ function arrive(){
  return i;
 }
 function studied(){
+ if(window.ZJBook?.team)return [true,true];
  const qualifies=(v,max)=>count(v)&&v>=7&&v<=max;
  return [Array.isArray(window.stallBest)&&window.stallBest.some(n=>qualifies(n,15)),qualifies(read().best,12)]
 }
