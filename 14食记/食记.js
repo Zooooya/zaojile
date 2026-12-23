@@ -21,7 +21,7 @@ function squad(){
  show('团队试玩','<p>已开放现有课程及营业台。退出团队模式后恢复个人进度。</p><div class="grid">'+links(choices)+'</div><p>布拉肠单练</p><div class="steps">'+links(steps)+'</div>'+button('teamOut','退出团队模式','muted'));
  watch('teamOut',()=>book.exitTeam());return
  }
- show('团队入口','<form id="teamForm"><p>输入制作团队口令，直接试菜和开店。<br>试玩成绩不会记入个人食记。</p><input id="teamCode" type="password" aria-label="团队口令" placeholder="团队口令" required maxlength="42" autocomplete="off" autocapitalize="characters" spellcheck="false">'+button('enterTeam','进入团队试玩')+'</form>');
+ show('团队入口','<form id="teamForm"><p>输入制作团队口令，直接试菜和开店。<br>试玩成绩不会记入个人食记。</p><input id="teamCode" type="password" aria-label="团队口令" placeholder="六位团队口令" inputmode="numeric" required maxlength="42" autocomplete="off" autocapitalize="off" spellcheck="false">'+button('enterTeam','进入团队试玩')+'</form>');
  $('teamCode').focus();$('teamForm').onsubmit=async e=>{
   e.preventDefault();if(checking)return;checking=true;
   try{await book.startTeam($('teamCode').value)}catch(err){hint(err.message);$('teamCode')?.select()}finally{checking=false}

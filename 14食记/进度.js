@@ -94,7 +94,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isHome())
 window.ZJBook={active,team,host,hash,record,guest,sync,api,
  state:()=>({expired,nickname:a?.name,data:t||a?.data||guest(),error,busy:!!busy,saved:a?.saved,dirty:a?.dirty,conflict}),
  async startTeam(code){
-  if(await hash(code.toUpperCase().replace(/[\s-]/g,''))!=='7fc45854de9e7b7b75dd110ee96fe9cedc96ac269b12cb43ac7f6a1bc2b07023')throw Error('口令不正确，请核对后再试');
+  if(!/^[0-9]{6}$/.test(code.trim())||await hash(code.trim())!=='0ece2784eec73d4d46899f5f57dabb898323c67746e51f7ba10b171a7dd1c7ef')throw Error('口令不正确，请核对后再试');
   const d=blank();d.shop=JSON.stringify({v:1,coins:300});await write('team',d);location.replace('开篇.html?team=1')
  },
  async exitTeam(){await write('team',null);location.replace('开篇.html')},

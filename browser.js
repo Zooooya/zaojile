@@ -1,6 +1,6 @@
 // 旧书签可能直接指向封面。统一走常驻入口，保留图册位置。
 if(self===top && /^https?:$/.test(location.protocol) && decodeURI(location.pathname).endsWith('/开篇.html')){
- const url=new URL('./',location.href);url.search='?v=150';url.hash=location.hash;
+ const url=new URL('./',location.href);url.search='?v=151';url.hash=location.hash;
  location.replace(url.href)
 }
 (()=>{

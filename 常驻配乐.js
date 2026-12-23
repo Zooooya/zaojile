@@ -47,5 +47,5 @@
  window.addEventListener('pageshow',e=>{if(e.persisted)mix()});
  const ui=document.createElement('iframe');ui.title='灶急了！';ui.allow='autoplay; fullscreen';
  ui.style.cssText='position:fixed;inset:0;border:0;width:100%;height:100%';
- ui.src='开篇.html?v=150'+(location.hash||'&intro=1');document.body.replaceChildren(ui);
+ ui.src='开篇.html?v=151'+(location.hash||'&intro=1');document.body.replaceChildren(ui);
 })();

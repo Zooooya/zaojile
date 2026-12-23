@@ -99,7 +99,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pagehide',()=>{cancelAnimationFrame(raf);stopVoice()});
 addEventListener('pageshow',e=>{if(e.persisted&&frame<130&&ready){cancelAnimationFrame(raf);last=null;raf=requestAnimationFrame(tick)}});
-const load=file=>{const img=imgs[file]=new Image();img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=150':file;return img.decode()};
+const load=file=>{const img=imgs[file]=new Image();img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=151':file;return img.decode()};
 Promise.all([m.background,m.market,m.actors[hero],m.actors.chen,m.actors.mark,...(bun?['shrimp','siumai']:['shrimp']).flatMap(k=>{const s=m.shops[k];return [s.gate,s.still,...s.layers].map(a=>a.file)})].map(load)).then(()=>{
  ready=true;if(frame>=130)draw(130);else if(less.matches)finish();else raf=requestAnimationFrame(tick)
 }).catch(()=>{layer.hidden=true;ready=false;finish()});
