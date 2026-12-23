@@ -99,7 +99,7 @@ function tone(notes,volume=.046,type='sine'){
 window.setMarketQuiet=v=>{quiet=Boolean(v);$('sound').setAttribute('aria-pressed',String(!quiet));if(quiet)audio?.suspend().catch(()=>{})};
 $('sound').onclick=()=>{setMarketQuiet(!quiet);window.webkit?.messageHandlers?.marketSound?.postMessage(quiet);window.zaoSound('button')||tone([784,988])};
 function flash(s,wrong=false){
-  notice=s;until=now()+1.32;if(wrong){errorAt=now();tone([370,311],.032)}
+  notice=s;until=now()+1.32;if(wrong){errorAt=now();window.zaoSound('wrong')}
   clearTimeout(expire);
   expire=setTimeout(()=>{notice='';label();paint()},1340);
   label();paint();
@@ -123,13 +123,16 @@ function label(){
   $('undo').hidden=ready;$('order').hidden=ready||!cur;$('plain').hidden=ready||!!cur;
   $('help').setAttribute('aria-label','下馅，已得'+stars()+'颗星，查看点单');
 }
-function doneStep(){
+document.addEventListener('pointerdown',e=>{
+  if(e.button===0 && e.target.closest?.('nav button:disabled'))window.zaoSound('wrong');
+},true);
+function doneStep(special){
   const before=stars();index++;mask=0;focus=0;hover=null;
   const after=stars();
   for(let i=before;i<after;i++)scores[i]=now()+.12*(i-before);
   if(done()){end=now();window.zaoSound('finish')||tone([523,659,784,1046],.056)}
   else if(after>before)tone([659,880],.038);
-  else window.zaoSound('fill')||tone([740],.038);
+  else if(!special)window.zaoSound('fill')||tone([740],.038);
 }
 function place(i,y=null,dir=0){
   const cur=item();if(!cur||mask&(1<<i))return;
@@ -140,8 +143,16 @@ function place(i,y=null,dir=0){
   if(row<0)d.greens=pinch(p);
   mask|=1<<i;until=0;drops.push(d);
   const lastPoint=mask===(1<<cur.points.length)-1;
-  if(!lastPoint&&!window.zaoSound('fill')&&i%2===0)tone([cur.row<0?850+i*31:[523,587,659,784,880,988][(i/2)%6]],.026);
-  if(lastPoint)doneStep();
+  const special=cur.id==='beef'||cur.id==='onion'||cur.id==='egg';
+  if(cur.id==='egg'){
+    if(!grip)window.zaoSound('eggTap');
+    else {
+      grip.eggHits=(grip.eggHits||0)+1;
+      if(grip.eggHits===2){grip.pourAt=now();window.zaoSound('-eggTap');window.zaoSound('eggFlow')}
+    }
+  }else if(special)window.zaoSound(cur.id);
+  if(!special&&!lastPoint&&!window.zaoSound('fill')&&i%2===0)tone([cur.row<0?850+i*31:[523,587,659,784,880,988][(i/2)%6]],.026);
+  if(lastPoint)doneStep(special);
   else {focus=cur.points.findIndex((p,j)=>!(mask&(1<<j)))}
   label();
 }
@@ -150,6 +161,11 @@ function stop(cancel=false){
   if(!grip)return;
   const held=grip;grip=null;zone.classList.remove('grip');
   if(held.pointer!=null&&zone.hasPointerCapture?.(held.pointer))zone.releasePointerCapture(held.pointer);
+  if(held.eggHits===1&&!cancel)window.zaoSound('eggTap');
+  if(held.eggHits>1){
+    window.zaoSound('-eggFlow');
+    if(!cancel&&now()-held.pourAt<.26)window.zaoSound('eggTap');
+  }
   if(held.start.n!==drops.length){
     if(cancel)restore(held.start);else history.push(held.start);
   }
@@ -212,7 +228,7 @@ zone.onpointerdown=e=>{
   const [x,y]=xy(e),q=item();keyboard=false;hover=null;
   if(!q){flash('点「留白就好」，保留米香');return}
   if(y<560&&((x>1110&&y>310)||(q.row>=0&&x>=975&&y>470))){
-    if(x>1325&&q.row>=0){flash(onion?'摆好三条，再撒葱花':'这碟走葱，先别放');return}
+    if(x>1325&&q.row>=0){window.zaoSound('wrong');flash(onion?'摆好三条，再撒葱花':'这碟走葱，先别放');return}
     if(e.isTrusted)zone.setPointerCapture(e.pointerId);
     grip={pointer:e.pointerId,start:snapshot(),x,y,last:null};
     zone.classList.add('grip');flash('拖到金线上，轻轻划过');tone([550]);return;

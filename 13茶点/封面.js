@@ -17,7 +17,7 @@
    bun.innerHTML='<span class="plaque">'+(can?'学做烧卖':'虾饺七星解锁')+'</span>';
    bun.onclick=()=>{
     if(can){window.zaoSound?.('button');location.href='西关早市.html#siumai';return}
-    clearTimeout(noticeTimer);by('note').textContent='水晶虾饺获七星，解锁干蒸烧卖';by('note').hidden=false;
+    window.zaoSound?.('wrong');clearTimeout(noticeTimer);by('note').textContent='水晶虾饺获七星，解锁干蒸烧卖';by('note').hidden=false;
     noticeTimer=setTimeout(()=>by('note').hidden=true,2200)
    };
  }

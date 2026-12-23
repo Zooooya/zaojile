@@ -63,7 +63,10 @@ function begin(){
     pad.classList.add('held');
     const first=r.liftAt<0;
     if(first)r.liftAt=clock;
-    if(!manual&&!window.zaoSound(first?'pour':'button')){sound(first?2:1);chime([440])}
+    if(!manual){
+      window.zaoSound('clothUp');
+      if(first)window.zaoSound('pour')||sound(2);
+    }
     alertUntil=-1;drawTray=true;
   }
   return true;
@@ -118,7 +121,7 @@ function tick(){
   r.sign=sign;r.lean+=.01;
   drawTray=true;
   if(!r.up){
-    if(!manual&&!r.ready&&!document.hidden&&document.hasFocus())window.zaoSound('button')||sound(0);
+    if(!manual&&!document.hidden&&document.hasFocus())window.zaoSound('clothDown')||sound(0);
     r.worry=false
   }
 }
@@ -214,10 +217,10 @@ $('heat').onclick=()=>{
 };
 $('fillStep').onclick=()=>{
   if(r.finishAt>=0){fillLink.click();return}
-  alertUntil=clock+1.62;alertText=r.ready?'松手放平，再下馅':'先铺匀米浆，再下馅';chime([392]);draw();
+  alertUntil=clock+1.62;alertText=r.ready?'松手放平，再下馅':'先铺匀米浆，再下馅';window.zaoSound('wrong');draw();
 };
 for(const step of document.querySelectorAll('#steps button:not(#help):not(#fillStep)')){
-  step.onclick=()=>{alertUntil=clock+1.62;alertText=step.getAttribute('aria-label')+'要等前面做好哦';chime([392]);draw()}
+  step.onclick=()=>{alertUntil=clock+1.62;alertText=step.getAttribute('aria-label')+'要等前面做好哦';window.zaoSound('wrong');draw()}
 }
 addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.repeat||e.metaKey||e.ctrlKey||e.altKey)return;

@@ -74,7 +74,7 @@ function display(v){
   home.hidden=!target||v<.45;home.style.opacity=curve(v,.45,.8);
   if(usable&&focus){badge.focus({preventScroll:true});focus=false}
   if(!target&&v===0&&focus){start.focus({preventScroll:true});focus=false}
-  if(listen&&v>=.545){listen=false;chime([659.25,784,987.77]);}
+  if(listen&&v>=.545){listen=false;window.zaoSound('gdUp');}
 }
 function change(travel,instant=false,keyboard=false,silent=false){
   const before=target;

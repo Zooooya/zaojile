@@ -210,9 +210,9 @@ function flowerHit(x,y){
 }
 function touchArt(x,y){
   if(kiteHit(x,y)){
-    if(time-flutter>.45){flutter=time;if(!manual)chime([1046.5,1318.5])}
+    if(time-flutter>.45){flutter=time;if(!manual)window.zaoSound('kite')}
   }else if(flowerHit(x,y)){
-    shiftX=x;shiftY=y;tap=time;
+    shiftX=x;shiftY=y;tap=time;if(!manual)window.zaoSound('leaf');
   }
 }
 map.addEventListener('click',e=>{

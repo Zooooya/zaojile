@@ -25,7 +25,8 @@
   }
   function webPlayer(){
     const Context=window.AudioContext||window.webkitAudioContext;
-    const gains={hover:.075,button:.74,start:.60,pop:.22,popChen:.22,intro:.26,rise:.16,chen:.23,order:.55,pour:.95,fill:.11,
+    const gains={gdUp:0.253,leaf:0.35,kite1:0.246,kite2:0.258,kite3:0.246,kite4:0.246,wrong:0.23,eggTap:0.316,eggFlow:0.246,clothDown:0.341,clothUp:0.35,onion1:0.268,onion2:0.246,onion3:0.246,onion4:0.246,beef1:0.35,beef2:0.246,beef3:0.246,beef4:0.246,beef5:0.284,beef6:0.35,beef7:0.336,beef8:0.35,beef9:0.35,
+      hover:.075,button:.74,start:.60,pop:.22,popChen:.22,intro:.26,rise:.16,chen:.23,order:.55,pour:.95,fill:.11,
       fail:.30,reward:.39,finish:.83,in:.26,out:.17,scrape:.16,soy:.31,steam:.28,timer:.16,birds:.80,xhStreet:.86,xhHall:.92,xhDoor:.19};
     const pref='zaojile.muted';
     const buffers=new Map(),live=new Map(),wanted=new Set();
@@ -230,6 +231,16 @@
         sync();
       }catch{}
     }
+    let extraWarm=false;
+    function primeExtras(){
+      if(extraWarm||!ctx||quiet)return;
+      extraWarm=true;
+      const scene={'开篇.html':/^(gdUp|leaf|kite|wrong)/,'端框铺浆.html':/^(cloth|wrong)/,
+        '下馅.html':/^(egg|beef|onion|wrong)/,'星海小灶.html':/^(eggTap|beef|onion|wrong)/}[page];
+      if(scene)for(const id of Object.keys(gains))if(scene.test(id))prepare(id).catch(()=>buffers.delete(id));
+    }
+    document.addEventListener('pointerdown',primeExtras,{passive:true});
+    document.addEventListener('keydown',primeExtras);
     for(const type of ['pointerdown','touchend','keydown','click'])document.addEventListener(type,unlock,{capture:true,passive:true});
     document.addEventListener('DOMContentLoaded',()=>{
       restore();
@@ -274,13 +285,22 @@
   }
   const bus=native||(browser&&(window.AudioContext||window.webkitAudioContext)?webPlayer():null);
   const last = new Map();
+  // Count accepted actions, not raw pointer samples. Rotate without immediate repeats.
+  const variants = {kite:4,beef:9,onion:4};
+  const take = Object.create(null);
   function play(name) {
     if (!bus) return false;
-    const cooldown = {hover:175,button:75,start:120,fill:105,order:380,finish:340,reward:500}[name];
+    const cooldown = {beef:110,onion:135,eggTap:160,wrong:230,leaf:550,clothUp:110,clothDown:110,hover:175,button:75,start:120,fill:105,order:380,finish:340,reward:500}[name];
     if (cooldown) {
       const now = performance.now();
       if (document.hidden || now-(last.get(name)??-Infinity)<cooldown) return true;
       last.set(name,now);
+    }
+    if(Object.hasOwn(variants,name)){
+      const count=variants[name];
+      const i=take[name]??Math.floor(Math.random()*count);
+      take[name]=(i+1)%count;
+      name+=String(i+1);
     }
     bus.postMessage(name);
     return true;

@@ -205,7 +205,7 @@ function advance(a,k){
    fx('reward');
  }else{
    if(!X.progress(a.id,a.step+1,a.faults))return;
-   fx(({rice:'pour',cover:'in',steam:'out',blade:'scrape',soy:'soy',basket:'pop'})[k]||'fill')
+   fx(({beef:'beef',egg:'eggTap',onion:'onion',rice:'pour',cover:'in',steam:'out',blade:'scrape',soy:'soy',basket:'pop'})[k]||'fill')
  }
  display();
  const b=slot(a.id);
@@ -222,7 +222,7 @@ function apply(k,b){
  if(!a||a.ready||recipe(a)[a.step]==='steam'){if(b)wobble(b);return}
  if(recipe(a)[a.step]===k)advance(a,k);
  else{
-  X.progress(a.id,a.step,Math.min(99,a.faults+1));fx('button');wobble(b);
+  X.progress(a.id,a.step,Math.min(99,a.faults+1));fx('wrong');wobble(b);
   const need=tools.querySelector('[data-key="'+b.dataset.need+'"]');
   if(need&&!reduce)need.animate([{scale:1},{scale:1.17},{scale:1}],{duration:450})
  }
