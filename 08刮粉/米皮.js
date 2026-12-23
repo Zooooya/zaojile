@@ -282,20 +282,24 @@ function handArc(old,goal,u){
   return goal.map((a,j)=>mix(old[j],a,v)-(j===1?56:j===3?.14:0)*sin(PI*v));
 }
 window.scrapeRows=rows;
-window.makeRiceArt=(steam,bridge)=>{
+window.makeRiceArt=(steam,bridge,whole=false)=>{
   const food=bridge.trayContents(true),surface=steam.surface(),burnt=steam.state.burnt;
-  const cache=rows.map((_,i)=>prepare(surface,food,burnt,i)),hand=toolArtwork();
+  const cache=rows.map((_,i)=>prepare(surface,food,burnt,i)),hand=whole?null:toolArtwork();
   const c=$('rollArt').getContext('2d');
   const steamStars=steam.state.stars;
   // On a phone, let the cook's forearm continue past the original frame.
   const wide=!!document.documentElement.dataset.phone;
   const right=wide?2368:1536,ratio=wide?1:1.5;
   if(wide){c.canvas.width=right;c.canvas.height=1024;c.canvas.style.width=right+'px'}
-  return ({count,progress,settle,stars,plating,age,t,drift,moving,still,entry=2,sauce})=>{
+  const drawWhole=whole&&window.wholeRice.artist({surface,cache,shadow,platePos,star,sparkle,mist,steamStars});
+  return ({state,cutAge,count,progress,settle,stars,plating,age,t,drift,moving,still,entry=2,sauce})=>{
     c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,right,1024);
     if(sauce){
       sauce.draw(c,{cache,platePos,star,sparkle,shadow,mist,steamStars,stars,still,right});
       return;
+    }
+    if(drawWhole){
+      drawWhole(c,{state,count,stars,t,age,moving,still,entry,plating,cutAge});return;
     }
     if(entry<.8){
       transfer(c,cache,entry);
@@ -382,5 +386,326 @@ window.makeRiceArt=(steam,bridge)=>{
       if(!still)mist(c,808,503,t,6);
     }
   };
+};
+})();
+
+// 西关早市教学。前一关的布框与粉皮在同一平面上，整张松边后才能合拢。
+// 逻辑坐标与灶台一致，命中和实际画出的边沿使用同一组采样点。
+(()=>{
+'use strict';
+const {PI,sin,cos,abs,hypot,max,min}=Math;
+const clamp=x=>min(1,max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),mix=(a,b,k)=>a+(b-a)*k;
+const N=112,mid=768,cy=636,rx=501,ry=204,startY=802,endY=575;
+const markers=[619,917],mod=i=>(i+N)%N;
+const rim=[];
+// 按弧长重排，直边和圆角的手感一致。
+const dense=Array.from({length:8*N+1},(_,i)=>{
+  const a=.55-2*PI*i/(8*N),v=Math.sign(sin(a))*abs(sin(a))**.57;
+  return [mid+rx*Math.sign(cos(a))*abs(cos(a))**.57*(1+.065*v),cy+ry*v];
+});
+let d=0;
+dense.forEach((p,i)=>{if(i)d+=hypot(p[0]-dense[i-1][0],p[1]-dense[i-1][1]);p.push(d)});
+for(let i=0,j=1;i<N;i++){
+ const at=d*i/N;while(dense[j][2]<at)j++;
+ const a=dense[j-1],b=dense[j],t=(at-a[2])/(b[2]-a[2]);
+ rim[i]=[mix(a[0],b[0],t),mix(a[1],b[1],t)];
+}
+function nearest(x,y){
+ let dist=Infinity,idx=0;
+ rim.forEach(([a,b],i)=>{const k=hypot(a-x,b-y);if(k<dist){idx=i;dist=k}});
+ return [idx,dist];
+}
+const atEdge=i=>rim[mod(i)];
+function inward(i){
+ const [x,y]=atEdge(i-1),[a,b]=atEdge(i+1),r=hypot(a-x,b-y);
+ return [(b-y)/r,(x-a)/r];
+}
+function create(){
+ const loose=new Uint8Array(N),cuts=[false,false];
+ let done=0,fold=0,cursor=0,next=0,point=null,tap=-1,pressed=-1;
+ function mark(i){
+   for(let k=-3;k<=3;k++){const j=mod(i+k);if(!loose[j]){loose[j]=1;done++}}
+   cursor=i;
+   if(done<N){next=i;while(loose[next])next=mod(next+1)}
+ }
+ function progress(stage){return stage===0?done/N:stage===1?fold:stage===2?(+cuts[0]+cuts[1])/2:1}
+ function aim(x,y){return markers.findIndex((a,i)=>!cuts[i]&&abs(x-a)<94&&abs(y-endY)<112)}
+ function down(stage,x,y){
+   point=null;tap=-1;
+   if(stage===0){
+     const [idx,dist]=nearest(x,y);
+     if(dist>100)return '沿粉皮外圈走，先松边';
+     cursor=idx;point={x,y,idx};
+   }else if(stage===1){
+     if(abs(x-mid)>473||abs(y-mix(startY,endY,fold))>126)return '按住下方刮板，向上推';
+     point={x,y,fold};
+   }else{
+     tap=aim(x,y);if(tap<0)return '点金线，用刮板切开';
+   }
+   return '';
+ }
+ function move(stage,x,y){
+   if(stage===0&&point){
+     const [i,dist]=nearest(x,y);
+     if(dist>101){point={x,y,idx:i,away:true};return '回到外圈，接着刮'}
+     if(point.away){point={x,y,idx:i};return ""}
+     const delta=mod(i-point.idx+N/2)-N/2;
+     if(abs(delta)>N/5||hypot(x-point.x,y-point.y)>345){point={x,y,idx:i};return ''}
+     if(delta)for(let j=0;j<=abs(delta);j++)mark(mod(point.idx+j*Math.sign(delta)));
+     point={x,y,idx:i};
+   }else if(stage===1&&point){
+     if(abs(x-point.x)>204){point={x,y,fold};return '平稳向上推，两板合拢'}
+     fold=max(fold,clamp(point.fold+(point.y-y)/(startY-endY)));
+   }
+   return '';
+ }
+ function up(stage,x,y){
+   if(stage===2&&tap>=0&&aim(x,y)===tap){pressed=tap;cuts[tap]=true}
+   if(stage===1&&fold>.90)fold=1;
+   point=null;tap=-1;
+ }
+ function step(stage){
+   if(!stage){const from=next;for(let j=0;j<13&&done<N;j++)mark(mod(from+j))}
+   if(stage===1)fold=clamp(fold+.25);
+   if(stage===2){pressed=cuts.indexOf(false);if(pressed>=0)cuts[pressed]=true}
+ }
+ return {down,move,up,step,progress,loose,cuts,get fold(){return fold},get next(){return next},
+ get cursor(){return cursor},get pressed(){return pressed}};
+}
+window.wholeRice={create,rim};
+function canvas(w,h){
+ const a=document.createElement('canvas');a.width=w;a.height=h;return a.getContext('2d');
+}
+function gradient(c,y,h,colors){
+ const g=c.createLinearGradient(0,y,0,y+h);
+ colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g;
+}
+function curve(c,pts){
+ c.beginPath();
+ const last=pts.at(-1),a=pts[0];c.moveTo((last[0]+a[0])/2,(last[1]+a[1])/2);
+ pts.forEach(([x,y],i)=>{const [u,v]=pts[(i+1)%pts.length];c.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2)});c.closePath();
+}
+function frame(){
+ const a=canvas(1536,1024);
+ const ring=(dx,dy)=>curve(a,rim.map(([x,y])=>[mid+(x-mid)*(1+dx/rx),cy+(y-cy)*(1+dy/ry)]));
+ for(let j=17;j>=0;j-=2){
+  a.save();a.translate(0,j);ring(69,44);
+  a.fillStyle=j>10?'#703613':j>3?'#ac581e':'#f3ad54';a.fill();a.restore();
+ }
+ ring(68,44);a.lineWidth=4;a.strokeStyle='#72351a';a.stroke();
+ a.fillStyle=gradient(a,375,500,['#ffdc91','#c27832','#ffe7a7','#e6a042','#ffd477']);a.fill();
+ ring(59,37);a.strokeStyle='#b47136';a.lineWidth=2;a.stroke();
+ ring(51,32);a.fillStyle=gradient(a,400,472,['#86603c','#ceae7b','#9d6634']);a.fill();
+ a.save();a.clip();a.translate(0,10);ring(50,31);
+ a.fillStyle=gradient(a,387,487,['#ad9169','#ded1b6','#f2e7d0','#f4e6c9','#e7d5b5','#c9ac81']);a.fill();a.clip();
+ for(let j=0;j<2;j++){
+  a.lineWidth=1.1;
+  for(let n=0;n<1540;n+=3){
+    a.strokeStyle=n%2?'#71451922':'#fffbe680';a.beginPath();
+    if(j){a.moveTo(110,n);a.lineTo(1460,n+7)}else{a.moveTo(n,360);a.lineTo(n+(n-768)*.13,900)}
+    a.stroke();
+  }
+ }
+ a.restore();
+ for(let i=0;i<N;i+=14){
+   const [x,y]=rim[i],[u,v]=inward(i);a.save();a.translate(mid+(x-mid)*1.12,cy+(y-cy)*1.185);a.rotate(Math.atan2(-u,v));
+   for(let j=-2;j<=2;j++){a.fillStyle=j%2?'#8d431e':'#ffce7c';a.fillRect(j*4,-8,4,17)}
+   a.restore();
+ }
+ return a.canvas;
+}
+// 一张有连续高光的粉皮，采样自本单实际蒸好的布面。
+function material(surface){
+ const a=canvas(2100,860);a.fillStyle='#fff7e3';a.fillRect(0,0,2100,860);
+ for(let j=0;j<430;j++){
+  const sy=450+262*j/430,l=384-(sy-448)*.424;
+  a.drawImage(surface,2*l,2*sy,(1530-2*l)*2,1.45,0,j*2,2100,2.2);
+ }
+ return a.canvas;
+}
+function spatula(c,x,y,angle,size=1,push=0){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size*(.86-.26*push));
+ c.shadowColor='#693f2677';c.shadowBlur=12;c.shadowOffsetY=7;
+ c.beginPath();c.moveTo(-120,0);c.quadraticCurveTo(0,3,120,0);c.lineTo(108,-103);
+ c.quadraticCurveTo(107,-115,92,-115);c.lineTo(-92,-115);c.quadraticCurveTo(-108,-115,-108,-103);c.closePath();
+ for(let i=-7;i<=7;i++){c.roundRect(i*12-3.6,-103,7.2,44,3.5)}
+ c.fillStyle=gradient(c,-115,116,['#fffdf1','#e7e5df','#fffefa','#fff','#d5d6d6','#f8f6fa']);c.fill('evenodd');
+ c.shadowColor='transparent';c.lineWidth=1.6;c.strokeStyle='#83634699';c.stroke();
+ c.beginPath();c.moveTo(-119,-3);c.lineTo(119,-3);c.lineWidth=3;c.strokeStyle='#fff';c.stroke();
+ c.restore();
+}
+function arrow(c,x,y,a,t){
+ c.save();c.translate(x,y);c.rotate(a);c.translate(6*sin(5*t),0);c.lineCap=c.lineJoin='round';
+ for(let k=0;k<2;k++){
+  c.beginPath();c.moveTo(k*21-16,-13);c.lineTo(k*21,0);c.lineTo(k*21-16,13);
+  c.strokeStyle='#965018';c.lineWidth=15;c.stroke();c.strokeStyle='#fffbd5';c.lineWidth=12;c.stroke();c.strokeStyle='#f79911';c.lineWidth=6;c.stroke();
+ }
+ c.restore();
+}
+function mound(i,b,extra=0){
+ const [x,y]=rim[i],[u,v]=inward(i);
+ const f=(b[mod(i-1)]+2*b[i]+b[mod(i+1)])/4;
+ const h=f*(34+3*sin(i*1.35)+extra)+sin(7*i)*1.9;
+ return [x+u*h,y+v*h];
+}
+window.wholeRice.artist=({surface,cache,shadow,platePos,star,sparkle,mist,steamStars})=>{
+ const board=frame(),rice=material(surface);
+ const skins=cache.map(a=>a.gather(1));
+ const strip=canvas(1800,236);
+ // 边缘搭接，切之前始终是一条长粉。
+ // 连皮的两个交界还没切开，取同一段粉皮的中腹补足接口。
+ for(let i=0;i<3;i++)strip.drawImage(skins[i],i*600-30,0,660,236);
+ for(const x of [600,1200]){
+   const join=canvas(330,236);
+   join.drawImage(skins[x/600],300,0,490,272,0,0,330,236);
+   const g=join.createLinearGradient(0,0,330,0);
+   for(const [n,m] of [[0,0],[.29,1],[.71,1],[1,0]])g.addColorStop(n,'rgba(255,255,255,'+m+')');
+   join.globalCompositeOperation='destination-in';join.fillStyle=g;join.fillRect(0,0,330,236);
+   strip.drawImage(join.canvas,x-165,0);
+ }
+ // 在卷起的粉皮上保留沿卷长分布的原馅料和葱花。只改变粉皮包裹的厚度。
+ strip.save();strip.globalCompositeOperation='source-atop';strip.globalAlpha=.32;
+ strip.drawImage(rice,96,585,1908,231,0,25,1800,181);strip.restore();
+ function sheet(c,s,moving,t,stage){
+   const pts=rim.map((_,i)=>mound(i,s.loose));
+   c.save();curve(c,pts);c.shadowColor='#77411188';c.shadowBlur=8;c.shadowOffsetY=5;c.fillStyle='#f8e6cf';c.fill();
+   c.shadowColor='transparent';c.clip();c.drawImage(rice,243,422,1050,430);
+   c.restore();
+   c.save();c.lineJoin=c.lineCap='round';
+   for(const [z,color,k] of [[0,'#9a652e75',17],[1,'#f4dfbf',15],[3,'#fffae9',10],[4,'#ffffff',3]]){
+     c.lineWidth=k;c.strokeStyle=color;c.beginPath();
+     let drawing=false;
+     for(let i=0;i<=N;i++){
+       const [x,y]=pts[mod(i)],[u,v]=inward(i),a=x+u*z,b=y+v*z-2;
+       if(drawing)c.lineTo(a,b);else c.moveTo(a,b);
+       drawing=!!s.loose[mod(i)];
+     }
+     c.stroke();
+   }
+   if(stage===0){
+     // 金色的虚线只保留在还黏着的地方。
+     for(let i=0;i<N;i++)if(!s.loose[i]){
+      const [x,y]=rim[i],[a,b]=atEdge(i+1);
+      c.beginPath();c.moveTo(x,y);c.lineTo(mix(x,a,.55),mix(y,b,.55));
+      c.lineWidth=6;c.strokeStyle='#fff9ce';c.stroke();c.strokeStyle='#d6841a';c.lineWidth=3;c.stroke();
+     }
+     const index=moving?s.cursor:s.next;
+     const [x,y]=mound(index,s.loose),[u,v]=inward(index);
+     spatula(c,x+u*2,y+v*2,Math.atan2(-u,v),.74,.36);
+     if(!moving){const j=mod(index+3),[a,b]=rim[j],[p,q]=inward(j);arrow(c,a+p*29,b+q*29,Math.atan2(p,-q),t)}
+   }
+   c.restore();
+ }
+ // 近沿翻过来时，下层不动。翻上来的薄皮绕折线弯曲，远沿由另一块板挡住。
+ function wrap(c,s,t,moving){
+   const f=s.fold;
+   if(!f)sheet(c,s,false,t,1);
+   else{
+    const pts=rim.map((_,i)=>mound(i,s.loose));
+    c.save();curve(c,pts);c.clip();
+    const top=465+64*ease((f-.52)/.48),bottom=807-185*f;
+    const w=934,left=301;
+    const sweep=sin(f*PI),ridge=8+22*sweep;
+    for(let j=0;j<234;j++){
+     const u=j/234,x=left+u*w,bow=sweep*(18*sin(7*u-5*f)+5*cos(17*u+6*f)),a=top+bow*.27,b=bottom+bow;
+     const depth=max(0,b-a),bend=min(depth,ridge+f*55);
+     const sx=2100*(x-243)/1050;
+     c.drawImage(rice,sx,2*(a-422),8,depth*2,x,a,4.45,depth);
+     const flap=min(806-b,bend);
+     if(flap>0){
+       c.save();c.translate(x,b);c.scale(1,-1);
+       c.drawImage(rice,sx,2*(b-422),8,max(1,(806-b)*2),0,0,4.45,flap);
+       c.restore();
+     }
+     const h=min(depth,flap+10+f*45),base=b-h;
+     c.globalAlpha=clamp(f*7);
+     c.drawImage(strip.canvas,u*1800,0,8,236,x,base,4.45,h);
+     c.globalAlpha=1;
+    }
+    c.restore();
+    if(f<.16){c.save();c.globalAlpha=1-ease(f/.16);sheet(c,s,false,t,1);c.restore()}
+   }
+   const a=mid+206*sin(PI*2*f)*sin(PI*f),b=mid-85*sin(PI*f);
+   spatula(c,b,465+64*ease((f-.52)/.48),.025,.98,.1);
+   spatula(c,a,807-185*f,PI+.05*sin(2*PI*f),1.09,.85);
+   if(!moving)arrow(c,a,740-160*f,-PI/2,t);
+ }
+ function cut(c,s,t,age,plating,still){
+   const gap=s.cuts.map((yes,i)=>yes?12*(s.pressed===i&&!still?ease(age/.17):1):0);
+   const joins=[-gap[0],0,gap[1]];
+   const fly=plating,open=ease(fly/.18),close=ease((fly-.82)/.18);
+   const zoom=1-.39*open,offset=mid-355*open,plateX=mix(1800,1120,open)-352*close,scale=.61+.39*close;
+   // 布框与青花碟并排。一次只有一双板，先托最右一段，再回到下一段。
+   if(!fly&&!s.cuts[0]&&!s.cuts[1]){
+     shadow(c,mid,endY+34,501,30,.32);
+     c.save();c.shadowBlur=7;c.shadowColor='#77360866';c.shadowOffsetY=4;
+     c.drawImage(strip.canvas,301,endY-47,934,94);c.restore();
+   }
+   const pieces=[];
+   if(!fly&&(s.cuts[0]!==s.cuts[1])){
+    // 第一刀后只出现一个断口，余下长段仍然相连。
+    const split=s.cuts[0]?1:2;
+    for(const [a,b,dx] of [[0,split,-10],[split,3,10]]){
+      const width=(b-a)*934/3,x=301+934*a/3+dx;
+      shadow(c,x+width/2,endY+35,width*.54,29,.32);
+      c.drawImage(strip.canvas,a*600,0,(b-a)*600,236,x,endY-47,width,94);
+    }
+   }
+   if(fly||s.cuts.every(Boolean))for(let i=0;i<3;i++){
+    const [x,y,w]=platePos[i],p=ease((fly-.18-.215*(2-i))/.205),h=sin(p*PI);
+    const cx=mix(offset+zoom*((i-1)*298+joins[i]),plateX+scale*(x-mid),p),yy=mix(cy+zoom*(endY-cy),639+scale*(y-639),p)-h*80;
+    const width=mix(326*zoom,w*scale,p),height=mix(98*zoom,w*.247*scale,p);
+    pieces.push({cx,yy,width,height,p,h,i});
+   }
+   pieces.sort((a,b)=>a.h-b.h);
+   for(const {cx,yy,width,height,p,h,i} of pieces){
+    shadow(c,cx,yy+height*.36+h*64,width*.56,height*.29,.34-.18*h);
+    if(h>.01){
+      c.save();c.globalAlpha=min(1,h*4);
+      spatula(c,cx,yy-12*h,-.04,.75,.8);spatula(c,cx,yy+15*h,PI+.04,.77,.85);c.restore();
+    }
+    c.save();c.translate(cx,yy);c.rotate((i===1?.017:-.017)*p);
+    c.shadowColor='#77360855';c.shadowBlur=7;c.shadowOffsetY=4;
+    c.drawImage(skins[i],-width/2,-height/2,width,height);c.restore();
+   }
+   if(fly)return;
+   markers.forEach((x,i)=>{
+     if(s.cuts[i])return;
+     x+=s.cuts[0]?10:s.cuts[1]?-10:0;
+     c.save();c.beginPath();c.moveTo(x,510);c.lineTo(x,636);c.setLineDash([9,7]);c.strokeStyle='#fffadc';c.lineWidth=9;c.stroke();
+     c.strokeStyle='#cc6a17';c.lineWidth=4;c.stroke();c.restore();
+     arrow(c,x,482,PI/2,t);
+   });
+   if(!still&&s.pressed>=0&&age<.30){
+     const z=sin(PI*age/.30);c.save();c.globalAlpha=min(1,z*3);
+     spatula(c,markers[s.pressed],endY-38*(1-z),PI/2,.65,.6);c.restore();
+   }
+ }
+ return (c,{state:s,count,stars,t,age,moving,still,entry,plating,cutAge})=>{
+   const intro=still?1:ease(entry/.51);
+   c.save();c.translate(768,636-75*(1-intro));c.scale(.84+.16*intro,.82+.18*intro);c.translate(-768,-636);
+   const open=ease(plating/.18),close=ease((plating-.82)/.18);
+   if(plating<1){
+    c.save();c.translate(mid-355*open-820*close,cy);c.scale(1-.39*open,1-.39*open);c.translate(-mid,-cy);
+    shadow(c,770,860,691,91,.34);c.drawImage(board,0,0);c.restore();
+   }
+   if(plating>0){
+    c.save();c.translate(mix(1800,1120,open)-352*close,639);c.scale(.61+.39*close,.61+.39*close);
+    shadow(c,1,34,526,214,.52);c.drawImage(document.getElementById('bluePlate'),-525,-249,1050,498);c.restore();
+   }
+   if(!count)sheet(c,s,moving,t,0);
+   else if(count===1)wrap(c,s,t,moving);
+   else cut(c,s,t,cutAge,plating,still);
+   if(!still&&(!plating||plating>=1)){
+    for(let i=0;i<3;i++)mist(c,485+285*i,count<2?541:535,t,2+i);
+    if(count&&age<.55)for(let i=0;i<7;i++)sparkle(c,mid+cos(i*6.28/7)*(300+age*150),endY+sin(i*6.28/7)*(85+age*65),10*(1-age/.55));
+   }
+   c.restore();
+   if(intro<1){
+    c.save();c.globalAlpha=1-intro;for(const id of ['stove','steamTray','steamArt'])c.drawImage(document.getElementById(id),0,0,1536,1024);c.restore();
+   }
+   for(let i=0;i<steamStars;i++)star(c,750+31*i,138,13);
+   for(let i=0;i<stars;i++)star(c,926+31*i,138,13+(i===stars-1?4*max(0,1-age*2):0));
+ };
 };
 })();

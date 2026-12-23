@@ -57,7 +57,7 @@
     html.classList.remove('kindling','ignited');html.dataset.brandEnd=reason;
     delete window.brandIntro;delete window.createStoveRenderer;delete window.stoveEyes;delete window.makeMarketLantern;delete window.marketMorning;
     delete window.makeTableLambs;delete window.makeLambArt;
-    delete window.__brandLaunch;window.coverScene?.sync();
+    delete window.brandAudio;delete window.__brandLaunch;window.coverScene?.sync();
   }
   function playback(now){
     if(ended||document.hidden)return;
@@ -75,7 +75,37 @@
     cancelAnimationFrame(raf);last=null;
     if(!document.hidden)raf=requestAnimationFrame(playback);
   }
-  function skip(e){e.preventDefault();e.stopImmediatePropagation();finish('skip')}
+  const audio=preview?null:window.brandAudio;
+  let waiting=false,opening=false;
+  const label=document.createElement('span');
+  label.className='brandAction';
+  function ask(){
+    waiting=true;layer.classList.add('waiting');layer.append(label);
+    label.textContent='有声播放';layer.setAttribute('aria-label','有声播放片头，按 Esc 跳过');
+  }
+  function go(){
+    if(ended||playing)return;
+    clearTimeout(deadline);waiting=false;opening=false;label.remove();
+    layer.classList.remove('waiting');layer.setAttribute('aria-label','跳过片头，进入封面');
+    playing=true;resume();
+  }
+  function launch(){
+    if(ended||playing||opening)return;
+    if(!audio||audio.muted){go();return}
+    opening=true;label.textContent='正在开灶…';
+    clearTimeout(deadline);
+    deadline=setTimeout(()=>finish('unavailable'),12000);
+    audio.start().then(ok=>{
+      if(ended)return;
+      if(ok||audio.muted)go();
+      else{opening=false;clearTimeout(deadline);ask()}
+    }).catch(()=>finish('unavailable'));
+  }
+  function skip(e){
+    e.preventDefault();e.stopImmediatePropagation();
+    if(waiting&&e.key!=='Escape'){launch();return}
+    finish('skip');
+  }
   if(!preview){
     coverItems.forEach(el=>{el.inert=true});
     layer.addEventListener('click',skip,options);
@@ -92,7 +122,7 @@
     window.addEventListener('hashchange',()=>finish('away'),options);
     document.addEventListener('visibilitychange',resume,options);
     media.addEventListener('change',()=>{if(media.matches)finish('reduced')},options);
-    deadline=setTimeout(()=>finish('unavailable'),4200);
+    deadline=setTimeout(()=>finish('unavailable'),audio?15000:4200);
   }
   const art={market:load('西关茶市'),body:load('砂锅'),lids:Array.from({length:9},(_,i)=>load('锅盖'+i))};
   const ready=Promise.all([...frames,title.decode(),window.makeLambArt.ready]).then(()=>{
@@ -100,7 +130,10 @@
     draw=window.createStoveRenderer(canvas,art,ink);
     paint(0);
     clearTimeout(deadline);html.classList.add('ignited');
-    playing=true;resume();
+    if(audio&&!audio.muted){
+      ask();
+      if(audio.running)launch();
+    }else go();
   });
   window.brandIntro=preview?{ready,seek:paint}:{ready,get elapsed(){return time}};
   clearTimeout(window.brandDeadline);

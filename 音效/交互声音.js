@@ -99,7 +99,7 @@
     const shop=page==='星海小灶.html',song=shop?'Dim Sum at Dawn':'Html';
     let music,gain,doorOffset=0;
     function syncMusic(){
-      if(blocked()||!ctx){music?.pause();return}
+      if(blocked()||!ctx||document.getElementById('brandCurtain')?.classList.contains('waiting')){music?.pause();return}
       if(!music){
         music=new Audio('音效/'+song+'.m4a');music.loop=true;
         gain=ctx.createGain();gain.gain.value=0;
@@ -195,6 +195,21 @@
           prepare('chen').catch(()=>buffers.delete('chen'));
         }
       }catch{}
+    }
+    // 让首帧等到手势解锁、原声解码都完成。超时或切走时由片头控制器取消。
+    if(page==='开篇.html'&&window.__brandLaunch){
+      const ready=()=>prepare('intro').then(()=>ctx.state==='running'&&!blocked());
+      window.brandAudio={
+        get muted(){return quiet},
+        get running(){return ctx?.state==='running'},
+        async start(){
+          if(quiet||document.hidden)return false;
+          ensureContext();
+          const opened=ctx.state==='running'?Promise.resolve():ctx.resume();
+          await Promise.all([opened,ready()]);
+          return ctx.state==='running'&&!blocked();
+        }
+      };
     }
     function unlock(e){
       if(!e.isTrusted || (quiet&&!e.target.closest?.('#sound')))return;

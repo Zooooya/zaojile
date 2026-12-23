@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="手机画幅.js"></script>
-<script src="音效/交互声音.js"></script>
+<script src="音效/交互声音.js?v=voice2"></script>
 
 <meta name="color-scheme" content="light">
 <title>灶急了！ · 食游中国篇</title>
@@ -17,7 +17,7 @@ if(!location.hash && (window.__brandLaunch || window.__brandPreview)){
     html.classList.add('kindling');
     window.brandDeadline=setTimeout(()=>{
       if(!window.brandIntro){html.classList.remove('kindling');html.dataset.brandEnd='unavailable';window.coverScene?.sync()}
-    },4500);
+    },15000);
   }
 }
 </script>
@@ -109,6 +109,10 @@ main.atlas #sound{left:89.65%;top:1.65%;width:6.65%}
 html.kindling #stage{background:#fff6dc}
 html.kindling:not(.ignited) #stage>*{visibility:hidden}
 #brandCurtain{position:absolute;z-index:100;inset:0;width:100%;height:100%;outline:0;box-shadow:none;border-radius:0;cursor:pointer;background:none}
+#brandCurtain.waiting::after{display:none}
+#brandCurtain .brandAction{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:.55em;white-space:nowrap;padding:.52em 1.34em;border:.1em solid #ffdd91;box-shadow:0 0 0 2px #9c4b1b,inset 0 0 0 2px #95391b,0 .2em .6em #60280780;border-radius:3em;background:linear-gradient(#cb5825,#9d2b10);color:#fff4c9;font:clamp(19px,min(3vw,4.9vh),38px)/1.2 ink,"Kaiti SC",serif;text-shadow:0 .07em #6d260d}
+#brandCurtain .brandAction::before{content:"";border:.38em solid transparent;border-left:.58em solid #ffebae;border-right:0}
+#brandCurtain:focus-visible .brandAction{outline:3px solid ivory;outline-offset:4px}
 #brandCurtain canvas{width:100%;height:100%;display:block}
 #brandCurtain::after{content:"跳过  ›";color:#743b16;background:#fff9dffc;border:1.6px solid #db943f;box-shadow:0 2px 5px #48230750;padding:.3em .78em .32em;border-radius:2em;position:absolute;right:2.7%;bottom:3.8%;font:clamp(15px,1.7vw,23px)/1.2 ink,"Kaiti SC",serif;opacity:0;transition:opacity .14s}
 #brandCurtain:focus-visible::after,#brandCurtain.prompt::after{opacity:.98}
@@ -301,6 +305,6 @@ renderPage();
 <script src="00片头/三羊.js"></script>
 <script src="00片头/锅气.js"></script>
 <script src="手机前厅.js"></script>
-<script src="00片头/开灶.js"></script>
+<script src="00片头/开灶.js?v=voice2"></script>
 </body>
 </html>
