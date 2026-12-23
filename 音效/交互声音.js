@@ -111,7 +111,71 @@
       gain.gain.setTargetAtTime(duck?.035:.115,ctx.currentTime,duck?.025:.14);
     }
     addEventListener('pagehide',()=>{if(music){music.pause();try{sessionStorage.setItem('zaojile.'+song,music.currentTime)}catch{}}});
+    const clips={qian:['qianServe',.24],ni:['niServe',.36]};
+  let film=null;
+  function warm(chef){
+    if(!clips[chef]||page!=='下馅.html')return;
+    const [id]=clips[chef];
+    ensureContext();
+    return prepare(id).catch(()=>{buffers.delete(id);return null});
+  }
+  function silence(){
+    if(!film?.node)return;
+    const node=film.node;film.node=null;
+    try{node.stop()}catch{}
+    node.disconnect();
+  }
+  function syncFilm(){
+    const f=film;
+    if(!f)return;
+    const v=f.video;
+    if(blocked()||f.waiting||v.paused||v.ended||v.seeking||v.readyState<2||ctx?.state!=='running'){
+      silence();return;
+    }
+    if(!f.buffer){
+      if(!f.pending){
+        f.pending=true;
+        warm(f.chef).then(buffer=>{
+          f.pending=false;
+          if(f===film&&buffer){f.buffer=buffer;syncFilm()}
+        });
+      }
+      return;
+    }
+    const now=ctx.currentTime,t=v.currentTime;
+    if(t>=f.buffer.duration){silence();return}
+    if(f.node&&f.rate===v.playbackRate&&Math.abs(f.from+(now-f.start)*f.rate-t)<.075)return;
+    silence();
+    const node=ctx.createBufferSource();
+    f.node=node;f.start=now;f.from=t;f.rate=v.playbackRate;
+    node.buffer=f.buffer;
+    node.playbackRate.value=f.rate;
+    node.connect(f.gain);
+    node.start(now,t);
+  }
+  window.serveTrack={warm,attach(video,chef){
+    film?.detach();
+    if(!clips[chef]||page!=='下馅.html')return;
+    ensureContext();
+    const gain=ctx.createGain();
+    gain.gain.value=clips[chef][1];
+    gain.connect(ctx.destination);
+    const events=new AbortController(),opt={signal:events.signal};
+    const f=film={video,chef,gain,waiting:true,detach(){
+      if(film!==f)return;
+      events.abort();silence();gain.disconnect();film=null;
+    }};
+    video.addEventListener('playing',()=>{f.waiting=false;syncFilm()},opt);
+    for(const name of ['waiting','pause','ended','error','seeking','emptied']){
+      video.addEventListener(name,()=>{f.waiting=true;silence()},opt);
+    }
+    for(const name of ['timeupdate','ratechange'])video.addEventListener(name,syncFilm,opt);
+    ctx.addEventListener('statechange',syncFilm,opt);
+    warm(chef).then(buffer=>{if(film===f&&buffer){f.buffer=buffer;syncFilm()}});
+    return f.detach;
+  }};
     function sync(){
+      syncFilm();
       syncMusic();
       if(blocked()){for(const id of live.keys())stop(id)}
       else for(const id of wanted)if(id!=='xhHall'||!live.has('xhDoor'))start(id,true);

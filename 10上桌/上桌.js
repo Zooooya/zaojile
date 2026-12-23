@@ -10,11 +10,21 @@ const seats=[[489,570,354],[732,570,354],[794,570,354],[826,570,354],[826,590,35
  [826,633,504],[826,674,606],...Array.from({length:5},()=>[826,775,630])];
 // 两拍快步、收身、送碟，触桌稍停，然后抬眼。
 const cues=[0,.088,.16,.245,.397,.558,.646,.756,.944,1.068,1.243,1.445];
+let queuedFilm=null;
 let ticket=null,loadJob=null,serial=0,raf=0,timer=0;
 async function art(path){
  const img=new Image();img.src='10上桌/'+path;await img.decode();return img;
 }
 function prepare(chef,side){
+ if(!reduce.matches&&window.serveTrack&&['qian','ni'].includes(chef)){
+    window.serveTrack.warm(chef);
+    if(!ticket&&queuedFilm?.chef!==chef){
+      const video=document.createElement('video');
+      video.muted=video.defaultMuted=video.playsInline=true;video.preload='auto';
+      video.src='10上桌/影片/'+(chef==='ni'?'小昵':'阿茜')+'空盘.mp4';
+      queuedFilm={chef,video};
+    }
+ }
  const key=chef+'-'+side+'-'+reduce.matches;
  if(loadJob?.key===key)return loadJob.data;
  const ni=chef==='ni',files=ni?['小昵.webp']:Array.from({length:12},(_,i)=>'阿茜/'+String(i+1).padStart(2,'0')+'.jpg');
@@ -42,7 +52,7 @@ function land(s){
 }
 function release(s){
  const f=s?.film;if(!f?.video)return;
- const v=f.video;f.video=null;
+ const v=f.video;f.video=null;f.detachSound?.();
  clearTimeout(f.watchdog);clearTimeout(f.start);
  f.pause=f.resume=f.poll=f.fallback=null;
  if(f.callback!=null)v.cancelVideoFrameCallback?.(f.callback);
@@ -52,7 +62,7 @@ function release(s){
 function startFilm(s){
  const track=s.chef==='ni'?niTrack:window.plateTrack;
  if(reduce.matches||track?.length!==97||!track.every(row=>Array.isArray(row)&&row.length===6&&row.every(Number.isFinite)))return;
- const v=document.createElement('video');
+ const v=queuedFilm?.chef===s.chef?queuedFilm.video:document.createElement('video');queuedFilm=null;
  const f=s.film={video:v,time:-1,track,index:0,ended:false};
  const live=()=>ticket===s&&f.video===v;
  const fallback=()=>{
@@ -61,7 +71,7 @@ function startFilm(s){
     if(s.shown)layout(s);
     paint();
  };
- const watch=()=>{clearTimeout(f.watchdog);f.watchdog=setTimeout(fallback,2300)};
+ const watch=()=>{clearTimeout(f.watchdog);f.watchdog=setTimeout(fallback,f.time<0?12000:6500)};
  const update=(time,ended=false)=>{
     if(!live()||f.asleep||v.readyState<2)return;
     if(!ended&&time<=f.time)return;
@@ -95,7 +105,8 @@ function startFilm(s){
  v.ontimeupdate=()=>{if(!f.decodedAt||Date.now()-f.decodedAt>95)update(v.currentTime)};
  v.onloadeddata=()=>update(v.currentTime);
  if(v.requestVideoFrameCallback)f.callback=v.requestVideoFrameCallback(tick);
- v.src='10上桌/影片/'+(s.chef==='ni'?'小昵':'阿茜')+'空盘.mp4';
+ f.detachSound=window.serveTrack?.attach(v,s.chef);
+ if(!v.getAttribute('src'))v.src='10上桌/影片/'+(s.chef==='ni'?'小昵':'阿茜')+'空盘.mp4';
  f.start=setTimeout(()=>{if(!f.asleep)play()},Math.max(0,s.at-clock())*1000);
 }
 function plate(s,i){
