@@ -7,11 +7,23 @@ attribute vec2 original;
 uniform vec3 pose;
 varying vec2 uv;
 void main(){
-  // The tray and the two hands are one illustrated layer. Keep that layer at
-  // its authored proportions. Moving or scaling the complete painting makes
-  // the forearms stretch, so the interaction is now carried by the batter and
-  // the tray shadow instead of deforming the hands.
-  vec2 point=original;
+  vec2 p=original-vec2(763.,566.);
+  const float focal=1770.;
+  const float sine=.535, cosine=.84485;
+  // Unproject onto the horizontal plane. The vertical front face has real thickness.
+  float z=-clamp((original.y-743.)/42.,0.,1.)*36.;
+  float y=(p.y+z*(cosine-sine*p.y/focal))/(sine+cosine*p.y/focal);
+  float x=p.x*(1.-(cosine*y+sine*z)/focal);
+  float a=pose.x*.103, b=pose.y*.117;
+  float X=cos(a)*x+sin(a)*z;
+  float Z=-sin(a)*x+cos(a)*z;
+  float Y=cos(b)*y+sin(b)*Z;
+  Z=cos(b)*Z-sin(b)*y+74.*pose.z;
+  float depth=1.-(cosine*Y+sine*Z)/focal;
+  vec2 point=vec2(763.,678.)+vec2(X,sine*Y-cosine*Z)/depth;
+  // The wrists stay on the rails while the sleeve ends remain anchored below the camera.
+  float weight=smoothstep(776.,1024.,original.y);
+  point=mix(point,original+vec2(0.,64.),weight);
   uv=original;
   gl_Position=vec4((point/vec2(768.,512.)-1.)*vec2(1.,-1.),0.,1.);
 }`;
@@ -71,14 +83,13 @@ function gpu(gl,asset,milk){
 function software(screen,hands,milk){
   const ctx=screen.getContext('2d');
   return (x,y,up)=>{
-    ctx.clearRect(0,0,W,H);
-    // Keep the authored hand and sleeve proportions fixed. The tray action is
-    // expressed by the batter and shadow layers below.
+    ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(763,678-56*up);ctx.rotate(x*.079);ctx.scale(1+up*.023,1+y*.112);ctx.translate(-763,-566);
     ctx.drawImage(hands,0,0);
     for(let k=0;k<266;k++){
       const v=k/266,w=771+226*v;
       ctx.drawImage(milk,0,milk.height*v*997/w,milk.width,1.2,379-113*v,448+k,w,1.1);
     }
+    ctx.restore();
   };
 }
 window.traySurface = function(screen,hands,shadow){
@@ -100,8 +111,8 @@ window.traySurface = function(screen,hands,shadow){
     need=false;screen.hidden=false;shadow.hidden=false;
     paint(level,ax,ay,t,heat);
     draw(ax,ay,up,true);
-    shadow.style.transform='translate(0,45px) rotate(0deg) scale(1,.57)';
-    shadow.style.opacity=.82;
+    shadow.style.transform='translate('+(-15*ax+up*12)+'px,'+(45-17*up+ay*12)+'px) rotate('+ax*1.4+'deg) scale('+(1-.08*up)+','+(.57+.54*up)+')';
+    shadow.style.opacity=1-.18*up;
   };
 };
 })();
