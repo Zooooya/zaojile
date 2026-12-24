@@ -56,10 +56,10 @@ function draw(f){
  if(bun)build("shrimp",90);build(mode,f-36);
  for(const n of [hero,'chen','mark']){if(n==='mark')c.globalAlpha=ease((f-130+9)/9);c.drawImage(imgs[m.actors[n]],...m.originalRect)}c.globalAlpha=1
 }
-const lines=bun?['啲虾饺整得几靓喎！今次试吓干蒸烧卖。喂，记住要留返个口，唔好捏埋呀！',
- '陈伯，咁我托住个底，轻轻收一收腰，留返上面朵花。','啱喇！再点少少鱼籽，趁热端过嚟啦！']:
- ['早晨呀！今日想食笼水晶虾饺，啲皮要薄薄哋，仲要睇得见入面嗰只虾㗎！',
- '陈伯，皮咁薄，夹起嚟会唔会穿㗎？','边薄，中间厚少少。沿住一边捏出弯弯嘅梳背，就得喇！'];
+const lines=bun?['虾饺做得真漂亮！这次试试干蒸烧卖。记得留一个小口，不要把它捏合。',
+ '陈伯，我托住底部，轻轻收紧边缘，给顶部留一圈花边。','对了！再点一点鱼籽，做好后趁热端过来。']:
+ ['早上好！今天想吃一笼水晶虾饺。皮要擀得薄，还要看得见里面的虾仁。',
+ '陈伯，皮这么薄，夹起来会不会破？','边缘薄一点，中间厚一些。沿着一边捏出弯弯的梳背，就可以了。'];
 const talk=el('talk'),goOn=el('accept');
 let index=-1,ready=false,frame=0,last=null,raf=0,rose=false;
 const voice=bun?'chenBun':'chenHar';

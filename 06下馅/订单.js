@@ -20,13 +20,13 @@ const preset=[
 const spokenNames=['鲜虾肠','牛肉肠','鸡蛋肠','叉烧肠','猪牛鸳鸯肠','鸳鸯肠加蛋','鲜虾牛肉肠','韭黄鲜虾肠','香茜牛肉肠','猪润肉片肠','牛肉加冬菇、芹菜同生菜','鲜虾、牛肉加叉烧','斋肠'];
 const soy=['正常','少豉油','多豉油','另上','走豉油'];
 const onion=['照常','少葱','多葱','走葱'];
-const saySoy=['豉油照旧','豉油少啲','豉油多少少','豉油另上','走豉油'];
-const sayOnion=['落葱花','少啲葱花','葱花多少少','走葱'];
+const saySoy=['豉油照常','少一点豉油','多一点豉油','豉油另上','走豉油'];
+const sayOnion=['加葱花','少一点葱花','多一点葱花','走葱'];
 const customers=[
  ['陈伯',[0,0,0],0,0,'早晨！'],
- ['花姨',[7,8,4],1,1,'趁热食，'],
+ ['花姨',[7,8,4],1,1,'趁热吃，'],
  ['阿钧',[5,5,5],0,3,'今日肚饿，'],
- ['珍姐',[6,9,3],3,0,'唔该，'],
+ ['珍姐',[6,9,3],3,0,'谢谢，'],
  ['罗叔',[10,10,10],1,2,'早晨呀，'],
  ['细妹',[11,2,12],2,1,'麻烦你呀，']
 ];
@@ -53,7 +53,7 @@ function read(){
   }catch{return null}
 }
 const soyLabel=s=>s===0?'豉油照常':s===3?'豉油另上':soy[s];
-const finish=s=>soyLabel(s.soy)+'　·　'+(s.onion===0?'落葱花':onion[s.onion]);
+const finish=s=>soyLabel(s.soy)+'　·　'+(s.onion===0?'加葱花':onion[s.onion]);
 function summary(s){
   const lines=s.rolls.map((r,i)=>'第'+seq[i]+'条　'+(match(r)<0?parts(r,true):preset[match(r)][0]));
   return [customers[s.guest][0]+'　'+finish(s),...lines].join('\n');

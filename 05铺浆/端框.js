@@ -83,7 +83,7 @@ function gpu(gl,asset,milk){
 function software(screen,hands,milk){
   const ctx=screen.getContext('2d');
   return (x,y,up)=>{
-    ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(763,678-56*up);ctx.rotate(x*.079);ctx.scale(1+up*.023,1+y*.112);ctx.translate(-763,-566);
+    ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(763,678-56*up);ctx.rotate(x*.079);ctx.scale(1+Math.min(1,Math.max(0,up))*.008,1);ctx.translate(-763,-566);
     ctx.drawImage(hands,0,0);
     for(let k=0;k<266;k++){
       const v=k/266,w=771+226*v;

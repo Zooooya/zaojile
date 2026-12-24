@@ -391,25 +391,25 @@ function vapor(){for(let i=0;i<6;i++){const puff=add('div',42+i*3.2,61,6,'steam'
 function steam(){
  hint.textContent=order?'点「合盖」开始蒸制':'点「合盖开火」开始蒸';
  detail(order?'看准金色再收火':'白针进金区就收火');
- add(8,50,68,24);const lid=add(7,50,66.4,24,'');lid.hidden=true;
- const gauge=add('div',50,85.6,31,'');gauge.id='heat';gauge.innerHTML='<b></b><i></i>';
+ const basket=add(8,50,68,24);basket.classList.add('steamBasket');const lid=add(7,50,66.4,24,'');lid.classList.add('steamLid','away');lid.hidden=true;
+ const gauge=add('div',50,70,31,'');gauge.id='heat';gauge.innerHTML='<b></b><i></i>';
  const fire=add('button',76,70,0,'jade');fire.id='fire';fire.textContent='合盖开火';
  const marker=gauge.querySelector('i');target=.42+Math.random()*.36;phase=0;heat=0;
- gauge.firstChild.style.left=(target-radius)*100+'%';gauge.firstChild.style.width=200*radius+'%';marker.style.left=0;
+ gauge.style.setProperty('--target',target);gauge.style.setProperty('--radius',radius);marker.style.setProperty('--value',0);
  function frame(t){
   if(!running)return;
   if(!document.hidden){phase+=Math.max(0,Math.min(48,t-prev))*.00082;
-  heat=1-Math.abs(phase%2-1);marker.style.left=100*heat+'%';lastGood=Math.abs(heat-target)<=radius;fire.dataset.good=lastGood?'yes':'no'}
+  heat=1-Math.abs(phase%2-1);marker.style.setProperty('--value',heat);lastGood=Math.abs(heat-target)<=radius;fire.dataset.good=lastGood?'yes':'no'}
   prev=t;raf=requestAnimationFrame(frame)
  }
  const turn=()=>{
   if(busy)return;
-  if(!running){running=true;fx('in');fx('+steam');lid.hidden=false;vapor();fire.textContent='收火';fire.className='rose';hint.textContent='指针到金色时，点「收火」';
+  if(!running){running=true;fx('in');fx('+steam');lid.hidden=false;lid.classList.remove('away');basket.classList.remove('pull');basket.classList.add('push');vapor();fire.textContent='收火';fire.className='rose';hint.textContent='指针到圆环黄区时，点「收火」';
    if(!order)detail('错过了，等它往回走');
    prev=performance.now();frame(prev);return}
   stop();fx('out');const n=lastGood?3:Math.abs(heat-target)<.26?2:1;
   detail(n===3?'火候正好！':n===2?'差一点就正好啦':'下次瞄准金色区域');
-  lid.style.opacity=0;done(n)
+  lid.classList.add('away');basket.classList.remove('push');basket.classList.add('pull');setTimeout(()=>{lid.hidden=true},640);done(n)
  };
  fire.onclick=turn;action=k=>{if(k==='Space')turn()}
 }

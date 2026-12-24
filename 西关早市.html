@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff4ae;outline-offset:4p
 .next,.key,.round,.minor{transition:filter .12s,translate .15s}
 .next:hover,.key:hover,.round:hover,.minor:hover{filter:brightness(1.09);translate:0 -2px}
 .next:active,.key:active,.round:active,.minor:active{translate:0 1px}
-#dialog{position:absolute;z-index:3;left:6%;bottom:2.7%;width:88%;padding:.62em .94em;border-radius:1em;display:flex;align-items:center;gap:.65em;font-size:max(17px,calc(var(--u)*1.97));background:linear-gradient(100deg,#fff4d8,#fff8e6 54%,#fce6cb)}
+#dialog{position:absolute;z-index:3;left:6%;bottom:2.7%;width:88%;padding:.62em .94em;border-radius:1em;display:flex;align-items:center;gap:.65em;font-size:max(17px,calc(var(--u)*1.97));background:linear-gradient(100deg,#fff4d8,#fff8e6 54%,#fce6cb)}font-family:system-ui,"PingFang SC","Hiragino Sans GB",sans-serif;
 #dialog strong{display:inline-flex;color:#a83120;white-space:nowrap;padding:.24em .37em;border:2px solid;border-radius:.24em;letter-spacing:.045em;line-height:1.05;font-weight:400;transform:rotate(-3deg)}
 #dialog p{margin:0;flex:1;line-height:1.37;letter-spacing:.02em}
 #dialog .minor{border:1px solid #ac6132;color:#75401d}
@@ -205,7 +205,7 @@ function openView(name){
  el('stage').dataset.page=name;el('view').src=photo(img);el('view').alt=alt;
  el('back').hidden=market;el('square').hidden=!market;el('dialog').hidden=market;
  el('speaker').textContent=guest?'陈伯':shop?window.chefName:'堂食';
- el('speech').textContent=guest?'早晨！来碟鲜虾肠，豉油照旧，落葱花。唔该晒！':shop?'一碟有三条，想试边几款？':'陈伯的鲜虾肠，豉油照旧，加葱花。';
+ el('speech').textContent=guest?'早上好！来一碟鲜虾肠，豉油照常，加葱花。谢谢！':shop?'一碟有三条，想试哪几种口味？':'陈伯的鲜虾肠，豉油照常，加葱花。';
  el('accept').hidden=!guest;el('mix').hidden=guest;el('make').hidden=guest||shop;
  el('mix').textContent=window.teaDesktop?'看图点菜':shop?'试搭口味':'换个搭配';
  if(!market)el('dialog').setAttribute('aria-label',el('speaker').textContent+'　'+el('speech').textContent);

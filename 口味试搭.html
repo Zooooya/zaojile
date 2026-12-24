@@ -132,7 +132,7 @@ h2{font-size:20px}.tasting button{font-size:15px;line-height:1.21}
 <header>
  <div class="topic">
   <div class="mark">掌勺<br><span id="orderChef"></span></div>
-  <div><h1>布拉肠试搭单</h1><p class="subtitle">一碟三条　·　条条可以唔同</p></div>
+  <div><h1>布拉肠试搭单</h1><p class="subtitle">一碟三条　·　每条都可以不同</p></div>
  </div>
  <div class="undo"><button id="undo" disabled>撤销</button><button id="reset">重来</button></div>
 </header>
@@ -216,7 +216,7 @@ function adjust(k,delta){
 function speak(){
  const labels=state.rolls.map(phrase),all=labels.every(s=>s===labels[0]);
  const order=all?(match(state.rolls[0])>=0?'来碟'+labels[0]:'三条都要'+labels[0]):'一碟三条，'+labels.map((s,i)=>'第'+seq[i]+'条'+s).join('，');
- return customers[state.guest][4]+order+'。'+saySoy[state.soy]+'，'+sayOnion[state.onion]+(state.guest===3?'。':'，唔该！');
+ return customers[state.guest][4]+order+'。'+saySoy[state.soy]+'，'+sayOnion[state.onion]+(state.guest===3?'。':'，谢谢！');
 }
 function render(msg=''){
  const n=state.index,r=state.rolls[n],m=match(r);

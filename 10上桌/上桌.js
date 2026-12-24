@@ -286,14 +286,14 @@ async function enter({detail}){
 }
 function message(s){
  const tooMuch=s.portions.some(p=>p.amount>1.43);
- if(s.stars<3)return tooMuch?'味道浓咗啲，下次早啲收壶啦。':'仲有啲位未沾到汁，下次淋匀啲呀。';
+ if(s.stars<3)return tooMuch?'味道有点重，下次早点收壶。':'还有些位置没沾到汁，下次淋匀一点。';
  if(s.soy===3)return '豉油分开上，想蘸几多就几多。';
- if(s.soy===4)return '唔落豉油，啖啖都系米香。';
- if(s.onion===3)return '记得我走葱，唔该晒！';
+ if(s.soy===4)return '不加豉油，每一口都是米香。';
+ if(s.onion===3)return '记得我不要葱花，谢谢！';
  if(s.soy===1)return '豉油少少，食得出米香。';
- if(s.soy===2)return '豉油多啲，捞埋一齐食先够味！';
+ if(s.soy===2)return '豉油多一点，拌匀一起吃才够味！';
  if(s.scraped===3&&s.heat===3)return '粉皮又薄又滑，啱晒我口味！';
- return '趁热食，呢阵米香最正！';
+ return '趁热吃，这会儿米香最好！';
 }
 // 练习入口只核算玩家实际参与的步骤。完整单从铺浆结算链接带来第一项。
 function wholeScore(s){

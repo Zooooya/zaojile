@@ -7,8 +7,8 @@
    fx('order');
    const grade=()=>{
      if(bun)X.learnBun(total);else X.learn(total);
-     const msg=total===12?(bun?'收腰收得靓，一啖咬落去，鲜甜又爽口！':'睇得见虾，又夹得起，呢笼虾饺正呀！'):
-      marks[3]<3?'下次睇准火候，虾肉仲会爽口啲。':bun?'留住个开口，烧卖就似朵花咁靓。':'个肚仔留厚少少，夹起嚟就唔怕穿啦。';
+     const msg=total===12?(bun?'收腰收得漂亮，一口咬下去，鲜甜又爽口！':'看得见虾仁，也夹得稳，这笼虾饺做得真好！'):
+      marks[3]<3?'下次看准火候，虾仁会更爽口。':bun?'留住中间的小口，烧卖就像一朵花。':'底部留厚一点，夹起来就不容易破。';
      const canNext=!bun&&X.studied()[1];
      return {msg,next:canNext?'学做烧卖 ›':!bun?'再练虾饺 ›':'回美食图册 ›',url:canNext?'西关早市.html#siumai':bun?'开篇.html#atlas':null}
    };

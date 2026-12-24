@@ -69,21 +69,21 @@ function roe(){
  const box=pic(7,50,67,28);box.style.height='21cqw';
  let n=0;const buns=[[45,59],[55,59],[45,72],[55,72]].map(([x,y],i)=>{
  const b=btn('',x,y);b.className='roeTarget';b.setAttribute('aria-label','给第'+(i+1)+'只点鱼籽');b.append(sprite(4));
- b.onclick=()=>{if(busy||b.disabled)return;b.disabled=true;b.replaceChildren(sprite(5));fx('fill');spark(x,y,5);
- note.lastChild.textContent=(++n)+' / 4 只';if(n===4)advance('四朵小金花，入笼啦')};return b
+ b.onclick=()=>{if(busy||b.disabled)return;if(i!==n){hint.textContent='先点第'+(n+1)+'只烧卖，按顺序添籽';return}b.disabled=true;b.replaceChildren(sprite(5));b.classList.add('done');fx('fill');spark(x,y,5);
+ note.lastChild.textContent=(++n)+' / 4 只';if(n<4){hint.textContent='很好，再给第'+(n+1)+'只点鱼籽'}else advance('四朵小金花，入笼啦')};return b
  });
  pic(6,74,69,9);hint.textContent='点每只烧卖，添一撮鱼籽';keyboard=()=>buns.find(b=>!b.disabled)?.click()
 }
 function steam(){
- pic(8,50,66,23);const lid=add(ShopUI.food(7),50,65,24);lid.hidden=true;
- const heat=add(document.createElement('div'),50,85,31);heat.id='heat';heat.innerHTML='<b></b><i></i>';
- const center=.38+Math.random()*.37;heat.firstChild.style.left=(center-.11)*100+'%';heat.firstChild.style.width='22%';
+ const basket=pic(8,50,66,23);basket.classList.add('steamBasket');const lid=add(ShopUI.food(7),50,65,24);lid.classList.add('steamLid','away');lid.hidden=true;
+ const heat=add(document.createElement('div'),50,69,31);heat.id='heat';heat.innerHTML='<b></b><i></i>';
+ const center=.38+Math.random()*.37;heat.style.setProperty('--target',center);heat.style.setProperty('--radius','.11');heat.lastChild.style.setProperty('--value',0);
  const fire=btn('合盖开火',75,67);fire.id='fire';hint.textContent='等白针进入金色，再收火';
  let t=0,prev=0,dist=1;
  const tick=now=>{if(!heating)return;if(!document.hidden)t+=Math.min(45,now-prev)/1120;prev=now;
- const v=1-Math.abs(t%2-1);dist=Math.abs(v-center);heat.lastChild.style.left=v*100+'%';fire.dataset.good=dist<=.11?'yes':'no';raf=requestAnimationFrame(tick)};
- fire.onclick=()=>{if(busy)return;if(heating){lid.hidden=true;fx('out');advance(dist<=.11?'火候正好！':'开笼啦！',dist<=.11?3:dist<.26?2:1);return}
- lid.hidden=false;fire.textContent='收火';heating=true;fx('in');fx('+steam');prev=performance.now();tick(prev)};
+ const v=1-Math.abs(t%2-1);dist=Math.abs(v-center);heat.lastChild.style.setProperty('--value',v);fire.dataset.good=dist<=.11?'yes':'no';raf=requestAnimationFrame(tick)};
+ fire.onclick=()=>{if(busy)return;if(heating){lid.classList.add('away');basket.classList.remove('push');basket.classList.add('pull');setTimeout(()=>{lid.hidden=true},640);fx('out');advance(dist<=.11?'火候正好！':'开笼啦！',dist<=.11?3:dist<.26?2:1);return}
+ lid.hidden=false;lid.classList.remove('away');basket.classList.remove('pull');basket.classList.add('push');fire.textContent='收火';heating=true;fx('in');fx('+steam');prev=performance.now();tick(prev)};
  keyboard=()=>fire.click()
 }
 function finish(){

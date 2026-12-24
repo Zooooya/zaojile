@@ -415,9 +415,9 @@ window.startSoy=({zone,point,render,schedule,direct})=>{
     const level=over?'太多啦':ok?'正好':d.cover<.68?'淋匀些':'再添点';
     const row='第'+digits[cursor]+'条';
     const retryHint=grip?'淋多了，先松手收壶':'点「重新淋」可整碟重来';
-    const tip=done?(n===3?(dry?'留住米香，唔该晒！':side?'豉油另上，啱晒！':'豉油啱啱好，开动啦！'):'淋汁得了'+(digits[n-1]||'零')+'星'):
-      recipe.lesson&&over?retryHint:t<until?report:dry?'走豉油，原味上桌':over?'豉油多了，可以再淋':n===3?'啱啱好，趁热上桌！':
-      grip?(ok?'正好啦，松手收壶':side?'到绿区松手':d.cover<.69?'沿粉皮横拖，淋匀些':'再淋一点就好'):
+    const tip=done?(n===3?(dry?'留住米香，谢谢！':side?'豉油另上，正好！':'豉油刚刚好，开动吧！'):'淋汁得了'+(digits[n-1]||'零')+'星'):
+      recipe.lesson&&over?retryHint:t<until?report:dry?'走豉油，原味上桌':over?'豉油多了，可以再淋':n===3?'刚刚好，趁热上桌！':
+      grip?(ok?'正好了，松手收壶':side?'到绿区松手':d.cover<.69?'沿粉皮横拖，淋匀一点':'再淋一点就好'):
       recipe.lesson&&ok&&rows[choose()].amount>1.43?'有一条淋多了，可点「重新淋」':
       recipe.lesson&&!ok&&d.amount>=.73?'沿着粉皮横拖，补匀再松手':
       side?'长按左边小碟，绿区松手':ok?'接着淋第'+digits[choose()]+'条':d.amount>0?'再淋一点，绿区收壶':'按住肠粉横拖，淋匀豉油';
@@ -517,7 +517,7 @@ window.startSoy=({zone,point,render,schedule,direct})=>{
   function dispose(){pending=false;window.teaTable?.close();stop();hud.hidden=true;zone.classList.remove('dragging');sound('-soy')}
   hud.hidden=false;hud.classList.toggle('separate',side);
   aim.firstElementChild.style.left='36.5%';aim.firstElementChild.style.width='35%';
-  const guide=dry?'街坊说「走豉油」，原味上桌就好。':side?'豉油另上，按住左边的小碟，指针进入绿区就松手。也能按空格分次倒入。':
+  const guide=dry?'客人说“不要豉油”，原味上桌就好。':side?'豉油另上，按住左边的小碟，指针进入绿区就松手。也能按空格分次倒入。':
     '按住一条肠粉，沿长边横拖，松手收壶。每条都淋匀、分量停在绿区，各得一星。可用上下键选条，左右键或空格分段淋。';
   const help=recipe.lesson?'从一头按住，沿肠粉横拖。淋匀一条，指针进绿区就松手。三条都淋好再上桌。点「重新淋」会重置整碟。上下键选条，左右键或空格分段淋。':guide;
   txt('guide',help);zone.setAttribute('aria-label',help);
