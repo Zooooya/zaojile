@@ -408,7 +408,7 @@ function charSmoke(t,now){
 function gauge(t,k){
   if(k<.003)return;
   c.save();c.globalAlpha=k;
-  c.translate(764,799+(reduce.matches?0:100*(1-k)));
+  c.translate(764,690+(reduce.matches?0:72*(1-k)));
   c.save();c.scale(1,.08);glow(0,972,340,'#3c1706',.89);c.restore();
   // 旧木棉图自带半圆底板，会盖住三轮标识。这里改为独立绘制完整圆盘。
   c.save();c.shadowColor='#2d130a99';c.shadowBlur=24;

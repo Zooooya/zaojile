@@ -103,7 +103,7 @@ addEventListener('pageshow',e=>{if(e.persisted&&frame<130&&ready){cancelAnimatio
 // 先等背景、早市和当前铺位的底图，动画就可以开场。分件图在后台逐张解码，
 // 到达后会补进当前帧，避免 Promise.all 把整段扩建卡在最后一张图片上。
 const load=file=>{
- const img=imgs[file]=new Image();img.decoding='async';img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=155':file;
+ const img=imgs[file]=new Image();img.decoding='async';img.src=file.startsWith('分层/')?'13茶点/'+file+'?v=156':file;
  return new Promise(resolve=>{
   const done=()=>{
    if(typeof img.decode==='function')img.decode().catch(()=>{}).finally(()=>resolve(img));
