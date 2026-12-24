@@ -466,7 +466,7 @@ function gauge(t,k){
   // Target is indicated on the painted dial, text and ringing align with it.
   const center=angle((GOLD+LATE)*.5);
   c.save();c.rotate(center);
-  c.beginPath();c.moveTo(218,0);c.lineTo(238,-10);c.lineTo(238,10);c.closePath();
+  c.beginPath();c.moveTo(194,0);c.lineTo(212,-9);c.lineTo(212,9);c.closePath();
   c.fillStyle='#ffc21a';c.fill();c.strokeStyle='#a6530f';c.lineWidth=2;c.stroke();c.restore();
   c.font='28px ink, serif';c.textAlign='center';c.textBaseline='middle';
   c.fillStyle='#713515';c.fillText('第'+chinese[round]+'轮',0,-89);
