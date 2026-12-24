@@ -518,7 +518,9 @@ function schedule(){
   if(active()&&pausedAt===null)frame=requestAnimationFrame(loop);
 }
 const ready=bridge.ready.then(()=>{
-  window.prepareCostume();
+  // 蒸制页使用完整的布框托盘原画。衣袖处理会把 #hands 替换成
+  // 仅供铺浆使用的画布，导致蒸笼页拿到空资源，托盘因此消失。
+  // 这里保留原始托盘图，铺浆页仍由自身流程处理衣袖。
   const sample=new URLSearchParams(location.search).get('dish');
   if(['steam','burnt','scrape','soy'].includes(sample)){
     bridge.prepareSample();enter();
