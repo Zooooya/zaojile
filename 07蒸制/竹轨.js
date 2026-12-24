@@ -1,11 +1,11 @@
-// 纵深投影。布面、框前沿、握住框的手和留在画外的袖口分段计算。
+// 纵深投影。蒸制阶段只绘制木框和布面，手臂与袖口不参与这一页。
 // 从已结算的下馅画面取同一份食材坐标，蒸后只改变表面与熟色。
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
 const clamp=v=>Math.max(0,Math.min(1,v));
 const {sin,cos,max,min,PI}=Math, mix=(a,b,t)=>a+(b-a)*t;
-// 单独绘制焦皮，不改原料、订单或原始布面。台面和两手继续沿用端框原图。
+// 单独绘制焦皮，不改原料、订单或原始布面。木框继续沿用无手底图。
 // 将长方形的米皮投到蒸布的梯形内。仅在第一次看到零星成品时烘成一张贴图。
 function charredRice(c,bridge){
   const skin=$('scorch');
@@ -94,54 +94,16 @@ function texture(bridge,cooked,burnt=false){
 function makeRail(bridge){
   const screen=$('steamTray'),ctx=screen.getContext('2d');
   const raw=texture(bridge,false),cooked=texture(bridge,true);
-  let last='',charred=null,phone=false,cuffs;
-  // 在原图边缘处补全两侧袖子下摆。只采样袖口内的织物，沿外缘收出
-  // 斜向轮廓。手指、衣缘和花朵仍随原布框逐行投影。
-  function cuffStrip(){
-    if(cuffs)return cuffs;
-    cuffs=document.createElement('canvas');
-    cuffs.width=3328;cuffs.height=192;
-    const c=cuffs.getContext('2d');c.scale(2,2);
-    c.drawImage(raw,0,1856,3072,192,64,0,1536,96);
-    for(const side of [0,1]){
-      c.save();
-      if(side){c.translate(1664,0);c.scale(-1,1)}
-      const top=side?5:15;
-      c.beginPath();c.moveTo(65,top);c.bezierCurveTo(42,top+35,33,65,23,96);
-      c.lineTo(65,96);c.closePath();c.clip();
-      if(side)c.drawImage(raw,2976,1856,96,192,16,0,48,96);
-      else{
-        c.translate(128,0);c.scale(-1,1);
-        c.drawImage(raw,0,1856,96,192,64,0,48,96);
-      }
-      c.restore();
-    }
-    return cuffs;
-  }
   function project(y,p){
     const v=clamp((y-411)/334),z=max(0,y-745);
     const depth=1+.565*p*(.785+.215*v);
     const xScale=1/depth;
     const top=(684+v*312)/depth-130-p*23-31*sin(PI*p);
-    // Top of the front rail follows the cloth. The face keeps its thickness.
-    let height=top+min(z,43)*xScale;
-    let width=xScale;
-    if(z>43){
-      // The hand stays gripped until the drawer reaches its stops.
-      const wrist=clamp((z-43)/236);
-      // Hold embroidered cuffs close to original length, foreshorten
-      // the forearm outside the viewport as the hands approach the door.
-      const reach=max(0,1070-height-236),sleeve=clamp((wrist-.41)/.59);
-      height+=wrist*min(236,1070-height)+reach*(.1*wrist+.90*sleeve*sleeve*(2-sleeve));
-      // 横屏向外展示了原有案台的两侧，让袖子往画面下缘收，避免侧切。
-      const elbow=phone ? .954-.057*p : 1.09;
-      width=mix(width,elbow,wrist*wrist*(2-wrist));
-    }
-    return {y:height,w:width};
+    // 木框前沿和底板连续投影，不再为手腕或袖口增加形变。
+    return {y:top+min(z,236)*xScale,w:xScale};
   }
   function draw(p,ready,cover,burnt=false){
-    phone=document.documentElement.dataset.phone==='landscape';
-    const stamp=[p.toFixed(4),ready,burnt,cover.toFixed(3),screen.width,phone].join(':');
+    const stamp=[p.toFixed(4),ready,burnt,cover.toFixed(3),screen.width].join(':');
     if(last===stamp)return;last=stamp;
     const s=screen.width/1536;
     ctx.setTransform(s,0,0,s,0,0);ctx.clearRect(0,0,1536,1024);
@@ -158,11 +120,7 @@ function makeRail(bridge){
       const w=(u.w+v.w)*.5;
       const top=Math.round(u.y*s),bot=Math.round(v.y*s);
       if(bot<=top||top>=screen.height)return;
-      if(phone&&a>=928){
-        ctx.drawImage(cuffStrip(),0,(a-928)*2,3328,(b-a)*2,768-827*w,top/s,1664*w,(bot-top)/s);
-      }else{
-        ctx.drawImage(im,0,a*2,3072,(b-a)*2,768-763*w,top/s,1536*w,(bot-top)/s);
-      }
+      ctx.drawImage(im,0,a*2,3072,(b-a)*2,768-763*w,top/s,1536*w,(bot-top)/s);
     };
     if(!p){
       ctx.drawImage(im,0,822,3072,668,5,rear.y,1536,312);
