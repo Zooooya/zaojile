@@ -123,7 +123,8 @@ function makeRail(bridge){
       ctx.drawImage(im,0,a*2,3072,(b-a)*2,768-763*w,top/s,1536*w,(bot-top)/s);
     };
     if(!p){
-      ctx.drawImage(im,0,822,3072,668,5,rear.y,1536,312);
+      // 初始帧保持完整布框和馅料可见，避免只裁到中段导致托盘消失。
+      ctx.drawImage(im,0,0,3072,2048,0,0,1536,1024);
     }else{
       for(let i=411;i<745;i+=2)row(i,i+2,project(i,p),project(i+2,p));
     }
