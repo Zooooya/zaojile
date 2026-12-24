@@ -94,6 +94,8 @@ function texture(bridge,cooked,burnt=false){
 function makeRail(bridge){
   const screen=$('steamTray'),ctx=screen.getContext('2d');
   const raw=texture(bridge,false),cooked=texture(bridge,true);
+  // 每个蒸制场景独立记录上一帧，避免首次绘制引用未定义的全局状态。
+  let last='';
   function project(y,p){
     const v=clamp((y-411)/334),z=max(0,y-745);
     const depth=1+.565*p*(.785+.215*v);
