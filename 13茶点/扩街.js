@@ -113,7 +113,7 @@ const load=file=>{
  })
 };
 const shopFiles=k=>{const s=m.shops[k];return [s.gate,s.still,...s.layers].map(a=>a.file)};
-const core=[m.background,m.market,m.actors[hero],m.actors.chen,m.actors.mark,...shopFiles(mode).slice(0,2)];
+const core=[m.background,m.market,m.actors[hero],m.actors.chen,m.actors.mark,m.shops[mode].gate.file];
 const deferred=(bun?['shrimp','siumai']:['shrimp']).flatMap(shopFiles).filter(file=>!core.includes(file));
 Promise.all(core.map(load)).then(()=>{
  ready=true;draw(frame);if(less.matches)finish();else raf=requestAnimationFrame(tick)
