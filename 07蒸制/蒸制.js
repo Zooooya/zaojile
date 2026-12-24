@@ -411,18 +411,32 @@ function gauge(t,k){
   c.translate(764,799+(reduce.matches?0:100*(1-k)));
   c.save();c.scale(1,.08);glow(0,972,340,'#3c1706',.89);c.restore();
   c.drawImage(parts,120,430,1296,588,-343,-223,694,315);
-  const angle=f=>PI+.058+(PI-.116)*f;
+  // 火候盘采用完整圆环。三轮目标同时可见，避免只剩底环而看不出黄区。
+  const angle=f=>-PI/2+TAU*f;
   function arc(a,b,color,r,w){
     c.beginPath();c.arc(0,0,r,angle(a),angle(b));c.lineWidth=w;c.strokeStyle=color;c.stroke();
   }
-  arc(0,1,'#995218',138,29);
-  arc(.004,GOLD,'#35847a',138,24);
-  arc(GOLD,LATE,'#b9650b',138,31);
-  arc(GOLD,LATE,'#ffdb10',139,24);
-  arc(LATE,.996,'#bc482a',138,24);
+  c.lineCap='round';
+  arc(0,1,'#063e39',138,31);
+  arc(0,1,'#176f62',138,20);
+  const drawTarget=(target,index)=>{
+    if(!target)return;
+    const [a,b]=target,active=index===round;
+    c.save();
+    if(active){c.shadowBlur=19;c.shadowColor='#ffd52f';}
+    arc(a,b,'#a6530f',138,43);
+    arc(a,b,active?'#ffe244':'#ffd42b',138,34);
+    arc(a,b,'#fff18a',138,10);
+    c.restore();
+    const mid=(a+b)/2, x=190*cos(angle(mid)), y=190*sin(angle(mid));
+    c.save();c.fillStyle='#fff2bd';c.strokeStyle='#a6530f';c.lineWidth=3;
+    c.shadowColor='#64230a66';c.shadowBlur=8;c.beginPath();c.arc(x,y,26,0,TAU);c.fill();c.stroke();
+    c.shadowColor='transparent';c.fillStyle='#713515';c.font='700 27px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(index+1),x,y+1);c.restore();
+  };
+  targets.forEach((target,index)=>drawTarget(target,index));
   if(perfect()){
-    c.save();c.shadowBlur=18;c.shadowColor='#ff9e09';
-    arc(GOLD,LATE,'#fff75f',138,22);c.restore();
+    c.save();c.shadowBlur=22;c.shadowColor='#fff15b';
+    arc(GOLD,LATE,'#fff8a0',138,13);c.restore();
   }
   for(let i=0;i<=20;i++){
     const f=i/20,a=angle(f),r=i%5?142:133;
