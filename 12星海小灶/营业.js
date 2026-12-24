@@ -128,8 +128,8 @@ function paint(b,a){
 function supply(orders){
  const ingredients=new Set(orders.flatMap(recipe).filter(k=>raw.includes(k)));
  if(!ingredients.size)ingredients.add('shrimp');
- const dimsum=orders.length===3&&orders.every(o=>o.type==='roll')?[]:['dough','pin','mix','basket'];
- const keys=[...dimsum,'rice',...raw.filter(k=>ingredients.has(k)),'onion','cover','blade','soy'];
+ // 工作台固定展示十件基础工具，玩家可从图案直接选择，当前订单需要的项目会高亮。
+ const keys=['dough','pin','mix','basket','rice','shrimp','onion','cover','blade','soy'];
  const signature=keys.join(',');
  if(signature!==tools.dataset.render){
   tools.dataset.render=signature;tools.replaceChildren();
