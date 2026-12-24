@@ -448,7 +448,7 @@ function gauge(t,k){
     arc(a,b,active?'#ffe244':'#ffd42b',204,37);
     arc(a,b,'#fff18a',204,11);
     c.restore();
-    const mid=(a+b)/2, x=232*cos(angle(mid)), y=232*sin(angle(mid));
+    const mid=(a+b)/2, x=232*cos(angle(mid)), y=Math.min(232*sin(angle(mid)),160);
     c.save();c.fillStyle='#fff2bd';c.strokeStyle='#a6530f';c.lineWidth=3;
     c.shadowColor='#64230a66';c.shadowBlur=8;c.beginPath();c.arc(x,y,26,0,TAU);c.fill();c.stroke();
     c.shadowColor='transparent';c.fillStyle='#713515';c.font='700 27px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(index+1),x,y+1);c.restore();
