@@ -410,7 +410,27 @@ function gauge(t,k){
   c.save();c.globalAlpha=k;
   c.translate(764,799+(reduce.matches?0:100*(1-k)));
   c.save();c.scale(1,.08);glow(0,972,340,'#3c1706',.89);c.restore();
-  c.drawImage(parts,120,430,1296,588,-343,-223,694,315);
+  // 旧木棉图自带半圆底板，会盖住三轮标识。这里改为独立绘制完整圆盘。
+  c.save();c.shadowColor='#2d130a99';c.shadowBlur=24;
+  c.beginPath();c.arc(0,0,232,0,TAU);c.fillStyle='#073d39';c.fill();
+  c.shadowColor='transparent';c.lineWidth=8;c.strokeStyle='#f2bd48';c.stroke();
+  c.beginPath();c.arc(0,0,204,0,TAU);c.lineWidth=5;c.strokeStyle='#fff0a0';c.stroke();
+  c.beginPath();c.arc(0,0,165,0,TAU);c.fillStyle='#4d2819';c.fill();
+  c.lineWidth=7;c.strokeStyle='#bf7a2c';c.stroke();
+  c.restore();
+  // 中央蒸笼用轻量实时绘制，避免依赖半圆贴图。
+  c.save();c.translate(0,18);
+  const basket=c.createLinearGradient(0,-70,0,85);basket.addColorStop(0,'#e7b768');basket.addColorStop(.52,'#a8652d');basket.addColorStop(1,'#6e3a1c');
+  c.fillStyle=basket;c.beginPath();c.ellipse(0,14,126,86,0,0,TAU);c.fill();c.strokeStyle='#f2cf7a';c.lineWidth=5;c.stroke();
+  c.fillStyle='#8e4e24';c.beginPath();c.ellipse(0,-28,128,42,0,0,TAU);c.fill();c.strokeStyle='#f4ce7a';c.lineWidth=5;c.stroke();
+  for(const [x,y,s] of [[-48,-35,1],[48,-35,1],[-43,18,.92],[43,18,.92]]){
+    c.save();c.translate(x,y);c.scale(s,s);
+    const dum=c.createRadialGradient(-10,-10,2,0,0,31);dum.addColorStop(0,'#fff9e8');dum.addColorStop(.55,'#f4d6ca');dum.addColorStop(1,'#c97b69');
+    c.fillStyle=dum;c.beginPath();c.ellipse(0,0,31,25,0,0,TAU);c.fill();c.strokeStyle='#fff3df';c.lineWidth=3;c.stroke();
+    c.strokeStyle='#d89185';c.lineWidth=2;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(i*9-4,-17);c.quadraticCurveTo(i*9,0,i*9+4,17);c.stroke()}
+    c.restore();
+  }
+  c.restore();
   // 火候盘采用完整圆环。三轮目标同时可见，避免只剩底环而看不出黄区。
   const angle=f=>-PI/2+TAU*f;
   function arc(a,b,color,r,w){
@@ -424,11 +444,11 @@ function gauge(t,k){
     const [a,b]=target,active=index===round;
     c.save();
     if(active){c.shadowBlur=19;c.shadowColor='#ffd52f';}
-    arc(a,b,'#a6530f',138,43);
-    arc(a,b,active?'#ffe244':'#ffd42b',138,34);
-    arc(a,b,'#fff18a',138,10);
+    arc(a,b,'#a6530f',204,47);
+    arc(a,b,active?'#ffe244':'#ffd42b',204,37);
+    arc(a,b,'#fff18a',204,11);
     c.restore();
-    const mid=(a+b)/2, x=190*cos(angle(mid)), y=190*sin(angle(mid));
+    const mid=(a+b)/2, x=264*cos(angle(mid)), y=264*sin(angle(mid));
     c.save();c.fillStyle='#fff2bd';c.strokeStyle='#a6530f';c.lineWidth=3;
     c.shadowColor='#64230a66';c.shadowBlur=8;c.beginPath();c.arc(x,y,26,0,TAU);c.fill();c.stroke();
     c.shadowColor='transparent';c.fillStyle='#713515';c.font='700 27px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(String(index+1),x,y+1);c.restore();
@@ -436,17 +456,17 @@ function gauge(t,k){
   targets.forEach((target,index)=>drawTarget(target,index));
   if(perfect()){
     c.save();c.shadowBlur=22;c.shadowColor='#fff15b';
-    arc(GOLD,LATE,'#fff8a0',138,13);c.restore();
+    arc(GOLD,LATE,'#fff8a0',204,13);c.restore();
   }
   for(let i=0;i<=20;i++){
-    const f=i/20,a=angle(f),r=i%5?142:133;
-    c.beginPath();c.moveTo(r*cos(a),r*sin(a));c.lineTo(149*cos(a),149*sin(a));
+    const f=i/20,a=angle(f),r=i%5?208:195;
+    c.beginPath();c.moveTo(r*cos(a),r*sin(a));c.lineTo(220*cos(a),220*sin(a));
     c.lineWidth=i%5?2:3;c.strokeStyle='#fff7dd';c.stroke();
   }
   // Target is indicated on the painted dial, text and ringing align with it.
   const center=angle((GOLD+LATE)*.5);
   c.save();c.rotate(center);
-  c.beginPath();c.moveTo(152,0);c.lineTo(168,-8);c.lineTo(168,8);c.closePath();
+  c.beginPath();c.moveTo(218,0);c.lineTo(238,-10);c.lineTo(238,10);c.closePath();
   c.fillStyle='#ffc21a';c.fill();c.strokeStyle='#a6530f';c.lineWidth=2;c.stroke();c.restore();
   c.font='28px ink, serif';c.textAlign='center';c.textBaseline='middle';
   c.fillStyle='#713515';c.fillText('第'+chinese[round]+'轮',0,-89);
@@ -467,7 +487,7 @@ function gauge(t,k){
   const g=c.createRadialGradient(-4,-6,1,0,0,14);
   g.addColorStop(0,'#fffde2');g.addColorStop(.54,'#ffbd36');g.addColorStop(1,'#813c09');
   c.fillStyle=g;c.beginPath();c.arc(0,0,14,0,TAU);c.fill();
-  if(perfect())sparkle(186,-126,10+4*sin(t*6));
+  if(perfect())sparkle(252,-176,10+4*sin(t*6));
   c.restore();
 }
 function render(){
